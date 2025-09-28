@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">Все туры</h1>
+    
+    {% if tours %}
+    <div class="row">
+        {% for tour in tours %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow tour-card">
+                {% if tour.main_image %}
+                <img src="{{ tour.main_image.url }}" class="card-img-top" alt="{{ tour.title }}" style="height: 250px; object-fit: cover;">
+                {% else %}
+                <img src="{% static 'images/default-tour.jpg' %}" class="card-img-top" alt="{{ tour.title }}" style="height: 250px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ tour.title }}</h5>
+                    {% if tour.short_description %}
+                    <p class="card-text">{{ tour.short_description|truncatewords:20 }}</p>
+                    {% endif %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary">
+                            {% if tour.duration_days %}{{ tour.duration_days }} дн.{% endif %}
+                            {% if tour.duration_days and tour.duration_hours %} и {% endif %}
+                            {% if tour.duration_hours %}{{ tour.duration_hours }} час.{% endif %}
+                        </span>
+                        <span class="fw-bold">
+                            {% if tour.currency == 'USD' %}$
+                            {% elif tour.currency == 'EUR' %}€
+                            {% elif tour.currency == 'AZN' %}₼
+                            {% else %}₽
+                            {% endif %}
+                            {{ tour.price }}
+                        </span>
+                    </div>
+                    {% if tour.country %}
+                    <p class="card-text small text-muted">
+                        <i class="bi bi-geo-alt"></i> {{ tour.country.name }}
+                        {% if tour.region %}, {{ tour.region.name }}{% endif %}
+                        {% if tour.city %}, {{ tour.city.name }}{% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="{% url 'tours_new:tour_detail' tour.id %}" class="btn btn-primary w-100">Подробнее</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <p class="mb-0">Пока нет доступных туров.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.tour-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.tour-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15) !important;
+}
+</style>
+{% endblock %}

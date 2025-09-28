@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Экскурсии и туры - увлекательные путешествия | My Travel Site{% endblock %}
+{% block meta_description %}Забронируйте увлекательные экскурсии по выгодным ценам. Групповые и индивидуальные туры с профессиональными гидами по всему миру.{% endblock %}
+{% block meta_keywords %}экскурсии, туры, путешествия, гиды, достопримечательности, групповые туры, индивидуальные экскурсии, бронирование экскурсий{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Экскурсии и туры",
+  "description": "Список доступных экскурсий и туров",
+  "numberOfItems": "{{ excursions|length }}",
+  "itemListElement": [
+    {% for excursion in excursions %}
+    {
+      "@type": "ListItem",
+      "position": "{{ forloop.counter }}",
+      "item": {
+        "@type": "TouristAttraction",
+        "name": "{{ excursion.title|escapejs }}",
+        "description": "{{ excursion.short_description|truncatewords:20|escapejs }}",
+        "image": "{{ excursion.main_image.url }}",
+        "url": "{% url 'excursion_detail' excursion.slug %}",
+        {% if excursion.start_date %}
+        "startDate": "{{ excursion.start_date|date:'Y-m-d' }}",
+        {% endif %}
+        {% if excursion.end_date %}
+        "endDate": "{{ excursion.end_date|date:'Y-m-d' }}",
+        {% endif %}
+        {% if excursion.rating and excursion.review_count %}
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "{{ excursion.rating }}",
+          "reviewCount": "{{ excursion.review_count }}",
+          "bestRating": "5",
+          "worstRating": "1"
+        },
+        {% endif %}
+        "offers": {
+          "@type": "Offer",
+          "price": "{{ excursion.price }}",
+          "priceCurrency": "{{ excursion.get_currency_display }}"
+        }
+      }
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Экскурсии и туры</h1>
+    
+    {% if excursions %}
+    <div class="row">
+        {% for excursion in excursions %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 excursion-card" itemscope itemtype="https://schema.org/TouristAttraction">
+                <img src="{{ excursion.main_image.url }}" class="card-img-top" alt="{{ excursion.title }}" 
+                     style="height: 200px; object-fit: cover;" loading="lazy" width="300" height="200" 
+                     itemprop="image" sizes="(max-width: 768px) 100vw, 300px">
+                <div class="card-body">
+                    <h5 class="card-title" itemprop="name">{{ excursion.title }}</h5>
+                    
+                    {% if excursion.rating %}
+                    <div class="mb-2" itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating">
+                        <div class="d-flex align-items-center">
+                            <span class="text-warning me-1">★</span>
+                            <span itemprop="ratingValue">{{ excursion.rating }}</span>
+                            <span class="text-muted ms-1">(</span>
+                            <span itemprop="reviewCount">{{ excursion.review_count }}</span>
+                            <span class="text-muted">)</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <p class="card-text" itemprop="description">{{ excursion.short_description|truncatewords:20 }}</p>
+                    
+                    {% if excursion.start_date or excursion.end_date %}
+                    <div class="mb-2 small text-muted">
+                        {% if excursion.start_date %}
+                        <div>Начало: {{ excursion.start_date|date:"d.m.Y" }}</div>
+                        {% endif %}
+                        {% if excursion.end_date %}
+                        <div>Окончание: {{ excursion.end_date|date:"d.m.Y" }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-primary fw-bold" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+                            <span itemprop="price">{{ excursion.price }}</span>
+                            <span itemprop="priceCurrency">{{ excursion.get_currency_display }}</span>
+                        </span>
+                        <a href="{% url 'excursion_detail' excursion.slug %}" class="btn btn-sm btn-outline-primary" 
+                           aria-label="Подробнее об экскурсии {{ excursion.title }}" itemprop="url">
+                           Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Пагинация (если есть) -->
+    {% if is_paginated %}
+    <nav aria-label="Навигация по страницам экскурсий">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}" rel="prev" aria-label="Предыдущая страница">Назад</a>
+            </li>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                <a class="page-link" href="?page={{ num }}" aria-label="Страница {{ num }}{% if page_obj.number == num %}, текущая страница{% endif %}">
+                    {{ num }}
+                </a>
+            </li>
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}" rel="next" aria-label="Следующая страница">Вперед</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">Экскурсии временно отсутствуют</div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Улучшенный lazy loading с резервным вариантом для старых браузеров
+document.addEventListener('DOMContentLoaded', function() {
+    // Проверяем поддержку нативного lazy loading
+    if ('loading' in HTMLImageElement.prototype) {
+        // Браузер поддерживает нативный lazy loading
+        const lazyImages = document.querySelectorAll('img[loading="lazy"]');
+        
+        // Для браузеров с нативной поддержкой ничего не делаем
+        // Изображения уже загружаются с помощью нативного lazy loading
+    } else {
+        // Резервный вариант для старых браузеров
+        const lazyImages = document.querySelectorAll('img[loading="lazy"]');
+        
+        if ('IntersectionObserver' in window) {
+            const imageObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        img.src = img.src;
+                        img.classList.remove('lazy');
+                        imageObserver.unobserve(img);
+                    }
+                });
+            });
+            
+            lazyImages.forEach(img => {
+                imageObserver.observe(img);
+            });
+        } else {
+            // Полная fallback загрузка для очень старых браузеров
+            lazyImages.forEach(img => {
+                img.src = img.src;
+            });
+        }
+    }
+});
+</script>
+{% endblock %}

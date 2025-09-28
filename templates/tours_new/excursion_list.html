@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .excursion-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+    }
+    
+    .excursion-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+    
+    .excursion-image {
+        height: 200px;
+        object-fit: cover;
+    }
+    
+    .excursion-price {
+        font-weight: 700;
+        color: #e74c3c;
+        font-size: 1.2rem;
+    }
+    
+    .excursion-duration {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    
+    .excursion-location {
+        color: #495057;
+        font-size: 0.95rem;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h1 class="mb-4">Экскурсии</h1>
+            <p class="lead">Откройте для себя удивительные экскурсии по самым интересным местам</p>
+        </div>
+    </div>
+
+    <!-- Фильтры экскурсий -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Фильтры</h5>
+                    <form method="get" action="{% url 'tours_new:excursion_list' %}">
+                        <div class="row">
+                            <div class="col-md-4 mb-2">
+                                <input type="text" class="form-control" placeholder="Поиск экскурсий..." name="q" value="{{ request.GET.q }}">
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <select class="form-control" name="country">
+                                    <option value="">Все страны</option>
+                                    {% for country in countries %}
+                                    <option value="{{ country.id }}" {% if request.GET.country == country.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ country.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <select class="form-control" name="duration">
+                                    <option value="">Любая продолжительность</option>
+                                    <option value="1-3" {% if request.GET.duration == '1-3' %}selected{% endif %}>1-3 часа</option>
+                                    <option value="3-6" {% if request.GET.duration == '3-6' %}selected{% endif %}>3-6 часов</option>
+                                    <option value="6+" {% if request.GET.duration == '6+' %}selected{% endif %}>Более 6 часов</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 mb-2">
+                                <button type="submit" class="btn btn-primary w-100">Применить</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Список экскурсий -->
+    <div class="row">
+        {% if excursions %}
+            {% for excursion in excursions %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card excursion-card shadow">
+                    {% if excursion.main_image %}
+                    <img src="{{ excursion.main_image.url }}" class="card-img-top excursion-image" alt="{{ excursion.title }}">
+                    {% else %}
+                    <img src="{% static 'images/default-excursion.jpg' %}" class="card-img-top excursion-image" alt="{{ excursion.title }}">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ excursion.title }}</h5>
+                        <p class="card-text">{{ excursion.short_description|truncatewords:20 }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="excursion-price">
+                                {% if excursion.currency == 'USD' %}$
+                                {% elif excursion.currency == 'EUR' %}€
+                                {% elif excursion.currency == 'AZN' %}₼
+                                {% else %}₽
+                                {% endif %}
+                                {{ excursion.price }}
+                            </span>
+                            <span class="excursion-duration">
+                                <i class="bi bi-clock"></i> {{ excursion.duration_hours }} ч.
+                            </span>
+                        </div>
+                        
+                        <!-- Убрано поле location, которого нет в модели -->
+                        {% if excursion.city %}
+                        <p class="excursion-location mb-2">
+                            <i class="bi bi-geo-alt"></i> {{ excursion.city.name }}
+                            {% if excursion.region %} ({{ excursion.region.name }}){% endif %}
+                        </p>
+                        {% elif excursion.region %}
+                        <p class="excursion-location mb-2">
+                            <i class="bi bi-geo-alt"></i> {{ excursion.region.name }}
+                        </p>
+                        {% endif %}
+                        
+                        {% if excursion.country %}
+                        <p class="excursion-location mb-3">
+                            <i class="bi bi-globe"></i> {{ excursion.country.name }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{% url 'tours_new:excursion_detail' excursion.slug %}" class="btn btn-primary w-100">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-md-12">
+                <div class="alert alert-info">
+                    <h4 class="alert-heading">Экскурсии не найдены</h4>
+                    <p>Попробуйте изменить параметры поиска или вернитесь позже, когда у нас появятся новые экскурсии.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Пагинация -->
+    {% if is_paginated %}
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                    </li>
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

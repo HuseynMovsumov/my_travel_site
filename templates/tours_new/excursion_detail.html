@@ -1,0 +1,404 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Специальные стили для экскурсий */
+    .excursion-description {
+        font-size: 18px;
+        line-height: 1.6;
+    }
+
+    /* Стили для информации об экскурсии */
+    .excursion-info-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    
+    .excursion-info-card .card-body {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+    
+    .excursion-info-card .excursion-info {
+        flex-grow: 1;
+        margin-bottom: 1rem;
+    }
+    
+    .excursion-info-card .d-grid {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid #eee;
+    }
+    
+    .excursion-info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .excursion-info-label {
+        font-weight: 600;
+        color: #34495e;
+    }
+    
+    .excursion-info-value {
+        color: #2c3e50;
+    }
+    
+    .excursion-price-highlight {
+        font-weight: 700;
+        color: #e74c3c;
+        font-size: 1.5rem;
+        padding: 0.5rem 0;
+        margin-bottom: 1rem;
+        border-bottom: 2px solid #0d6efd;
+    }
+
+    /* Улучшенные стили для кнопок в карточке */
+    .btn-excursion {
+        border-radius: 0.5rem;
+        padding: 12px 0;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-excursion-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        border: none;
+    }
+    
+    .btn-excursion-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+    }
+
+    /* Адаптивные стили для мобильных устройств */
+    @media (max-width: 768px) {
+        .excursion-info-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .excursion-info-label {
+            margin-bottom: 5px;
+        }
+        
+        .excursion-price-highlight {
+            font-size: 1.3rem;
+        }
+    }
+
+    /* Стили для формы */
+    .booking-form {
+        background-color: #073247;
+        border-radius: 10px;
+        padding: 2rem;
+    }
+
+    /* СТИЛИ ДЛЯ ГАЛЕРЕИ ЭКСКУРСИЙ */
+    .excursion-gallery {
+        display: flex;
+        flex-wrap: wrap;
+        margin: -5px;
+    }
+
+    .excursion-gallery .row {
+        --bs-gutter-x: 0;
+        margin: 0;
+        width: 100%;
+    }
+
+    .excursion-gallery .col-lg-3,
+    .excursion-gallery .col-md-4,
+    .excursion-gallery .col-sm-6 {
+        padding: 5px;
+        margin: 0;
+        display: flex;
+    }
+
+    .excursion-gallery .card {
+        padding: 0;
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .excursion-gallery .card-img-top {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        display: block;
+        flex-shrink: 0;
+        transition: transform 0.5s ease;
+    }
+
+    .excursion-gallery .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+
+    .excursion-gallery .card:hover .card-img-top {
+        transform: scale(1.1);
+    }
+
+    .excursion-gallery * {
+        box-sizing: border-box;
+    }
+
+    /* Дополнительные стили для отступов между галереей и блоком "Что включено" */
+    .gallery-section {
+        margin-top: 3rem !important;
+        margin-bottom: 3rem !important;
+    }
+    
+    .included-section {
+        margin-bottom: 3rem !important;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'tours_new:excursion_list' %}">Экскурсии</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ excursion.title }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <h1 class="mb-4">{{ excursion.title }}</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основное изображение -->
+        {% if excursion.main_image %}
+        <div class="col-md-8 mb-4">
+            <img src="{{ excursion.main_image.url }}" class="img-fluid rounded shadow w-100" alt="{{ excursion.title }}" style="max-height: 500px; object-fit: cover;" loading="lazy">
+        </div>
+        {% endif %}
+        
+        <!-- Блок информации -->
+        <div class="{% if excursion.main_image %}col-md-4{% else %}col-md-12{% endif %} mb-4">
+            <div class="card shadow h-100 excursion-info-card">
+                <div class="card-body d-flex flex-column">
+                    <h3 class="card-title h5">Информация об экскурсии</h3>
+                    <div class="excursion-info flex-grow-1">
+                        <div class="excursion-price-highlight">
+                            {% if excursion.currency == 'USD' %}$
+                            {% elif excursion.currency == 'EUR' %}€
+                            {% elif excursion.currency == 'AZN' %}₼
+                            {% else %}₽
+                            {% endif %}
+                            {{ excursion.price }}
+                        </div>
+                        
+                        <div class="excursion-info-item">
+                            <span class="excursion-info-label">Продолжительность:</span>
+                            <span class="excursion-info-value">
+                                {% if excursion.duration_hours %}{{ excursion.duration_hours }} часов{% endif %}
+                            </span>
+                        </div>
+                        
+                        {% if excursion.city %}
+                        <div class="excursion-info-item">
+                            <span class="excursion-info-label">Город:</span>
+                            <span class="excursion-info-value">{{ excursion.city.name }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if excursion.region %}
+                        <div class="excursion-info-item">
+                            <span class="excursion-info-label">Регион:</span>
+                            <span class="excursion-info-value">{{ excursion.region.name }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if excursion.country %}
+                        <div class="excursion-info-item">
+                            <span class="excursion-info-label">Страна:</span>
+                            <span class="excursion-info-value">{{ excursion.country.name }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if excursion.language %}
+                        <div class="excursion-info-item">
+                            <span class="excursion-info-label">Язык:</span>
+                            <span class="excursion-info-value">{{ excursion.language }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if excursion.max_participants %}
+                        <div class="excursion-info-item">
+                            <span class="excursion-info-label">Макс. участников:</span>
+                            <span class="excursion-info-value">{{ excursion.max_participants }} чел.</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2 mt-3">
+                        <a href="#booking-form" class="btn btn-primary btn-excursion btn-excursion-primary">Забронировать экскурсию</a>
+                        <button class="btn btn-outline-secondary btn-excursion">Задать вопрос</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Полное описание экскурсии -->
+    {% if excursion.full_description %}
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card mb-4 shadow">
+                <div class="card-body">
+                    <h3 class="card-title">Описание экскурсии</h3>
+                    <div class="excursion-description">
+                        {{ excursion.full_description|safe }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Включено/Не включено -->
+    <div class="row included-section">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-body">
+                    <h4 class="card-title text-success"><i class="bi bi-check-circle"></i> Что включено</h4>
+                    {% if excursion.includes %}
+                    <div class="excursion-description">
+                        {{ excursion.includes|safe }}
+                    </div>
+                    {% else %}
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">Услуги профессионального гида</li>
+                        <li class="list-group-item">Входные билеты в музеи</li>
+                        <li class="list-group-item">Транспортные расходы (если предусмотрено)</li>
+                        <li class="list-group-item">Вода</li>
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-body">
+                    <h4 class="card-title text-danger"><i class="bi bi-x-circle"></i> Что не включено</h4>
+                    {% if excursion.excludes %}
+                    <div class="excursion-description">
+                        {{ excursion.excludes|safe }}
+                    </div>
+                    {% else %}
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">Питание</li>
+                        <li class="list-group-item">Личные расходы</li>
+                        <li class="list-group-item">Дополнительные активности</li>
+                        <li class="list-group-item">Сувениры</li>
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Дополнительные изображения экскурсии -->
+    {% if excursion.images.all %}
+    <div class="row gallery-section">
+        <div class="col-md-12">
+            <h2 class="mb-4">Галерея экскурсии</h2>
+            <div class="excursion-gallery g-0">
+                <div class="row g-0">
+                    {% for image in excursion.images.all %}
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="card h-100">
+                            <img src="{{ image.image.url }}" class="card-img-top" alt="{{ image.caption|default:excursion.title }}" loading="lazy">
+                            {% if image.caption %}
+                            <div class="card-footer py-2">
+                                <p class="card-text small mb-0">{{ image.caption }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Форма бронирования -->
+    <div class="row mt-5" id="booking-form">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-body booking-form">
+                    <h3 class="card-title mb-4">Форма бронирования</h3>
+                    {% if excursion.slug %}
+                    <form method="post" action="{% url 'tours_new:book_excursion' excursion.slug %}">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">Имя *</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Телефон *</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="date" class="form-label">Желаемая дата *</label>
+                                <input type="date" class="form-control" id="date" name="date" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="participants" class="form-label">Количество участников *</label>
+                                <input type="number" class="form-control" id="participants" name="participants" min="1" value="1" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="language" class="form-label">Язык экскурсии</label>
+                                <select class="form-control" id="language" name="language">
+                                    <option value="ru">Русский</option>
+                                    <option value="en">English</option>
+                                    <option value="az">Azərbaycan</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Дополнительная информация</label>
+                            <textarea class="form-control" id="message" name="message" rows="4"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-excursion-primary">Отправить заявку</button>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        Невозможно забронировать экскурсию. Отсутствует идентификатор экскурсии.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

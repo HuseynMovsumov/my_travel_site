@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load embed_video_tags %}  <!-- Добавляем загрузку тегов для видео -->
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Главная</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'tours_new:categories' %}">Путешествия</a></li>
+    {% if page.category %}
+    <li class="breadcrumb-item"><a href="{% url 'tours_new:category_detail' page.category.slug %}">{{ page.category.name }}</a></li>
+    {% endif %}
+    </ol>
+    </nav>
+
+    <h1 class="mb-4">{{ page.title }}</h1>
+    
+    {% if page.image %}
+    <div class="mb-4">
+        <img src="{{ page.image.url }}" alt="{{ page.title }}" class="img-fluid rounded">
+    </div>
+    {% endif %}
+    
+    <!-- Добавляем блок для видео -->
+    {% if page.video_url %}
+    <div class="video-container mb-4">
+        {% video page.video_url as my_video %}
+        {% video my_video "medium" %}
+        {% endvideo %}
+    </div>
+    {% endif %}
+    
+    <div class="page-content">
+        {{ page.content|safe }}
+    </div>
+</div>
+
+<style>
+    .page-content {
+        font-size: 1.1rem;
+        line-height: 1.7;
+    }
+    
+    .page-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1.5rem 0;
+    }
+    
+    /* Стили для видео-контейнера */
+    .video-container {
+        position: relative;
+        padding-bottom: 56.25%; /* 16:9 соотношение сторон */
+        height: 0;
+        overflow: hidden;
+        max-width: 100%;
+        margin: 20px 0;
+        border-radius: 8px;
+    }
+
+    .video-container iframe,
+    .video-container object,
+    .video-container embed {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+</style>
+{% endblock %}

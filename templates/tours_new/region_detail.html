@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Добавляем изображение региона -->
+    {% if region.image %}
+    <div class="text-center mb-4">
+        <img src="{{ region.image.url }}" alt="{{ region.name }}" class="img-fluid rounded" style="max-height: 400px; width: 100%; object-fit: cover;">
+    </div>
+    {% endif %}
+
+    <h1 class="mb-4">{{ region.name }}</h1>
+    
+    <!-- Отладочная информация (можно удалить после отладки) -->
+    {% if debug %}
+    <div class="alert alert-info mb-4">
+        <h5>Отладочная информация:</h5>
+        <p>Флаги отображения: 
+            Исторические объекты: {{ region.show_historical|yesno:"Да,Нет" }},
+            Природа: {{ region.show_nature|yesno:"Да,Нет" }},
+            Музеи: {{ region.show_museums|yesno:"Да,Нет" }},
+            Экскурсии: {{ region.show_excursions|yesno:"Да,Нет" }},
+            Туры: {{ region.show_tours|yesno:"Да,Нет" }}
+        </p>
+        <p>Изображение: {% if region.image %}{{ region.image.url }}{% else %}Не загружено{% endif %}</p>
+    </div>
+    {% endif %}
+    
+    <!-- Навигация по вкладкам с проверкой флагов -->
+    <ul class="nav nav-tabs mt-4" id="regionTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab" aria-controls="info" aria-selected="true">
+                Общая информация
+            </button>
+        </li>
+        
+        {% if region.show_historical %}
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab" aria-controls="history" aria-selected="false">
+                Исторические объекты
+            </button>
+        </li>
+        {% endif %}
+        
+        {% if region.show_nature %}
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="nature-tab" data-bs-toggle="tab" data-bs-target="#nature" type="button" role="tab" aria-controls="nature" aria-selected="false">
+                Природа
+            </button>
+        </li>
+        {% endif %}
+        
+        {% if region.show_museums %}
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="museums-tab" data-bs-toggle="tab" data-bs-target="#museums" type="button" role="tab" aria-controls="museums" aria-selected="false">
+                Музеи
+            </button>
+        </li>
+        {% endif %}
+        
+        {% if region.show_excursions %}
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="excursions-tab" data-bs-toggle="tab" data-bs-target="#excursions" type="button" role="tab" aria-controls="excursions" aria-selected="false">
+                Экскурсии
+            </button>
+        </li>
+        {% endif %}
+        
+        {% if region.show_tours %}
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tours-tab" data-bs-toggle="tab" data-bs-target="#tours" type="button" role="tab" aria-controls="tours" aria-selected="false">
+                Туры
+            </button>
+        </li>
+        {% endif %}
+    </ul>
+
+    <!-- Содержимое вкладок -->
+    <div class="tab-content p-3 border border-top-0 rounded-bottom" id="regionTabsContent">
+        <!-- Общая информация -->
+        <div class="tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info-tab">
+            {% if region.general_info %}
+                <div class="region-content">
+                    {{ region.general_info|safe }}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <p class="text-muted mb-0">Общая информация о регионе пока не добавлена.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Исторические объекты -->
+        {% if region.show_historical %}
+        <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab">
+            {% if region.historical_sites %}
+                <div class="region-content">
+                    {{ region.historical_sites|safe }}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <p class="text-muted mb-0">Информация об исторических объектах пока не добавлена.</p>
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Природа -->
+        {% if region.show_nature %}
+        <div class="tab-pane fade" id="nature" role="tabpanel" aria-labelledby="nature-tab">
+            {% if region.nature %}
+                <div class="region-content">
+                    {{ region.nature|safe }}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <p class="text-muted mb-0">Информация о природе пока не добавлена.</p>
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Музеи -->
+        {% if region.show_museums %}
+        <div class="tab-pane fade" id="museums" role="tabpanel" aria-labelledby="museums-tab">
+            {% if region.museums %}
+                <div class="region-content">
+                    {{ region.museums|safe }}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <p class="text-muted mb-0">Информация о музеях пока не добавлена.</p>
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Экскурсии -->
+        {% if region.show_excursions %}
+        <div class="tab-pane fade" id="excursions" role="tabpanel" aria-labelledby="excursions-tab">
+            {% if region.excursions %}
+                <div class="region-content">
+                    {{ region.excursions|safe }}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <p class="text-muted mb-0">Информация об экскурсиях пока не добавлена.</p>
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Туры -->
+        {% if region.show_tours %}
+        <div class="tab-pane fade" id="tours" role="tabpanel" aria-labelledby="tours-tab">
+            {% if tours %}
+                <div class="row">
+                    {% for tour in tours %}
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 shadow">
+                            {% if tour.main_image %}
+                            <img src="{{ tour.main_image.url }}" class="card-img-top" alt="{{ tour.title }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <span class="text-muted">Нет изображения</span>
+                            </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title">{{ tour.title }}</h5>
+                                <p class="card-text">{{ tour.short_description|truncatewords:20 }}</p>
+                                <p class="card-text"><strong>
+                                    {% if tour.currency == 'USD' %}$
+                                    {% elif tour.currency == 'EUR' %}€
+                                    {% elif tour.currency == 'AZN' %}₼
+                                    {% else %}₽
+                                    {% endif %}
+                                    {{ tour.price }}
+                                </strong></p>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <a href="{% url 'tours_new:tour_detail' tour.id %}" class="btn btn-primary w-100">Подробнее о туре</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <p class="text-muted mb-0">Туры в этом регионе пока не добавлены.</p>
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Стили для контента -->
+<style>
+.region-content {
+    line-height: 1.6;
+}
+
+.region-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 15px 0;
+}
+
+.region-content h2, .region-content h3, .region-content h4 {
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+.region-content p {
+    margin-bottom: 1rem;
+}
+
+.region-content ul, .region-content ol {
+    margin-bottom: 1rem;
+    padding-left: 2rem;
+}
+
+.region-content blockquote {
+    border-left: 4px solid #007bff;
+    padding-left: 1rem;
+    margin-left: 0;
+    font-style: italic;
+    color: #555;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,855 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>{% block title %}{{ site_settings.company_name }}{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        /* Основные стили */
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{% static "images/hero-bg.jpg" %}');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            margin-bottom: 30px;
+        }
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .rating-stars {
+            color: #ffc107;
+        }
+        .page-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        footer {
+            margin-top: 50px;
+        }
+        
+        /* Исправления для навигационного меню */
+        .navbar-nav {
+            align-items: center;
+        }
+
+        .navbar-nav .nav-item {
+            margin: 0 0.2rem;
+        }
+
+        .navbar-nav .nav-link {
+            padding: 0.5rem 0.8rem;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link.active {
+            font-weight: bold;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+
+        .navbar-nav .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: 0.5rem;
+        }
+
+        /* Исправления для выпадающего меню стран */
+        .dropdown-menu {
+            max-height: 300px;
+            overflow-y: auto;
+            min-width: 250px;
+        }
+
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown-item img {
+            flex-shrink: 0;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+            color: #0d6efd;
+        }
+        
+        /* СТИЛИ ДЛЯ СТРАН И ТУРОВ - УЛУЧШЕННАЯ ВЕРСИЯ */
+        
+        /* Контейнер для контента страны/тура */
+        .content-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        /* Изображение страны/тура */
+        .content-image {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .content-image img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        /* Текстовое содержимое страны/тура */
+        .content-text {
+            flex: 2;
+            min-width: 300px;
+        }
+        
+        .rich-text-content h2, 
+        .rich-text-content h3, 
+        .rich-text-content h4,
+        .tour-description h2, 
+        .tour-description h3, 
+        .tour-description h4,
+        .page-content h1,
+        .page-content h2,
+        .page-content h3,
+        .page-content h4,
+        .page-content h5,
+        .page-content h6 {
+            margin-top: 1.8rem;
+            margin-bottom: 1rem;
+            color: inherit !important; /* Наследует цвет от родителя */
+            font-weight: 600;
+        }
+        
+        .rich-text-content p,
+        .tour-description p,
+        .page-content p {
+            margin-bottom: 1.2rem;
+            text-align: justify;
+            color: inherit !important; /* Наследует цвет от родителя */
+        }
+        
+        .rich-text-content ul, 
+        .rich-text-content ol,
+        .tour-description ul, 
+        .tour-description ol,
+        .page-content ul,
+        .page-content ol {
+            margin-bottom: 1.2rem;
+            padding-left: 2rem;
+            color: inherit !important; /* Наследует цвет от родителя */
+        }
+        
+        .rich-text-content li,
+        .tour-description li,
+        .page-content li {
+            margin-bottom: 0.5rem;
+            color: inherit !important; /* Наследует цвет от родителя */
+        }
+        
+        .rich-text-content blockquote,
+        .tour-description blockquote,
+        .page-content blockquote {
+            border-left: 4px solid #3498db;
+            padding-left: 1.5rem;
+            margin: 1.5rem 0;
+            font-style: italic;
+            color: #7f8c8d;
+            background-color: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 5px;
+        }
+        
+        .rich-text-content img,
+        .tour-description img,
+        .page-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .rich-text-content table,
+        .tour-description table,
+        .page-content table {
+            width: 100%;
+            margin: 1.5rem 0;
+            border-collapse: collapse;
+        }
+        
+        .rich-text-content table, 
+        .rich-text-content th, 
+        .rich-text-content td,
+        .tour-description table, 
+        .tour-description th, 
+        .tour-description td,
+        .page-content table,
+        .page-content th,
+        .page-content td {
+            border: 1px solid #dee2e6;
+        }
+        
+        .rich-text-content th, 
+        .rich-text-content td,
+        .tour-description th, 
+        .tour-description td,
+        .page-content th,
+        .page-content td {
+            padding: 0.75rem;
+            text-align: left;
+        }
+        
+        .rich-text-content th,
+        .tour-description th,
+        .page-content th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        /* Специальные стили для контента из админки */
+        .admin-content,
+        .admin-content p,
+        .admin-content h1,
+        .admin-content h2,
+        .admin-content h3,
+        .admin-content h4,
+        .admin-content h5,
+        .admin-content h6,
+        .admin-content ul,
+        .admin-content ol,
+        .admin-content li,
+        .admin-content span,
+        .admin-content div {
+            color: inherit !important;
+            background-color: inherit !important;
+        }
+        
+        /* Убедитесь, что цвета из админки имеют приоритет */
+        .regions-card,
+        .tours-card,
+        .excursions-card,
+        .transport-card,
+        .mice-card,
+        .adventure-card,
+        .hotels-card,
+        .special-offers-card {
+            color: inherit !important;
+            background-color: inherit !important;
+        }
+
+        .regions-card *,
+        .tours-card *,
+        .excursions-card *,
+        .transport-card *,
+        .mice-card *,
+        .adventure-card *,
+        .hotels-card *,
+        .special-offers-card * {
+            color: inherit !important;
+        }
+        
+        /* Стили для карточек экскурсий и туров */
+        .excursion-card .card-img-top,
+        .tour-card .card-img-top {
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .excursion-card:hover .card-img-top,
+        .tour-card:hover .card-img-top {
+            transform: scale(1.05);
+        }
+
+        .excursion-card,
+        .tour-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+            height: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .excursion-card:hover,
+        .tour-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+
+        .excursion-card .card-footer,
+        .tour-card .card-footer {
+            border-top: 1px solid #e9ecef;
+            background: transparent;
+            padding: 1rem;
+        }
+
+        /* Стили для информации о цене и продолжительности */
+        .excursion-info,
+        .tour-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            background-color: #f8f9fa;
+            border-radius: 0.5rem;
+        }
+
+        .excursion-price,
+        .tour-price {
+            font-weight: bold;
+            color: #0d6efd;
+            font-size: 1.1rem;
+        }
+
+        .excursion-duration,
+        .tour-duration {
+            background-color: #0d6efd;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        /* Улучшенные стили для навбара */
+        .navbar-dark.bg-primary {
+            background: linear-gradient(135deg, #0d6efd 0%, #344153 100%) !important;
+        }
+        
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+        }
+        
+        /* Улучшенные стили для кнопок */
+        .btn {
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+        }
+        
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        /* Стили для информации о туре */
+        .tour-info-section {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tour-info-section h3 {
+            border-bottom: 2px solid #0d6efd;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            color: #0d6efd;
+        }
+
+        .tour-info-item {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .tour-info-item i {
+            color: #0d6efd;
+            margin-right: 0.8rem;
+            font-size: 1.2rem;
+            min-width: 24px;
+        }
+
+        /* СТИЛИ ДЛЯ КАРТОЧКИ С ИНФОРМАЦИЕЙ О ТУРЕ - ДОБАВЛЕНО */
+        .tour-info-card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .tour-info-card .card-body {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .tour-info-card .tour-info {
+            flex-grow: 1;
+            margin-bottom: 1rem;
+        }
+
+        .tour-info-card .d-grid {
+            margin-top: auto;
+            padding-top: 1rem;
+        }
+
+        .tour-info-card .tour-info p {
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .tour-info-card .tour-info p:last-child {
+            margin-bottom: 0;
+        }
+
+        .tour-info-card .tour-info strong {
+            min-width: 120px;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        .tour-info-card .tour-price {
+            font-size: 1.5rem;
+            color: #0d6efd;
+            padding: 0.5rem 0;
+            border-bottom: 2px solid #0d6efd;
+            margin-bottom: 1rem;
+        }
+        
+        /* Дополнительные стили */
+        .breadcrumb {
+            background-color: transparent;
+            padding: 0.75rem 0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            border-radius: 3px;
+        }
+        
+        /* Адаптивные медиа-запросы */
+        @media (max-width: 992px) {
+            .navbar-nav {
+                padding: 1rem 0;
+            }
+            
+            .navbar-nav .nav-item {
+                margin: 0.2rem 0;
+            }
+            
+            .navbar-nav .nav-link {
+                padding: 0.8rem 1rem;
+            }
+            
+            .dropdown-menu {
+                border: none;
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 60px 0;
+            }
+            
+            .content-container {
+                flex-direction: column;
+            }
+            
+            .content-image, 
+            .content-text {
+                min-width: 100%;
+            }
+            
+            .display-4 {
+                font-size: 2rem;
+            }
+            
+            .dropdown-menu {
+                max-height: 200px;
+            }
+            
+            .rich-text-content,
+            .tour-description,
+            .page-content {
+                font-size: 1rem;
+                line-height: 1.6;
+            }
+            
+            .navbar-brand {
+                font-size: 1.1rem;
+            }
+            
+            .tour-info-item {
+                flex-direction: column;
+            }
+            
+            .tour-info-item i {
+                margin-bottom: 0.5rem;
+            }
+            
+            /* Адаптивные стили для карточки с информацией о туре */
+            .tour-info-card .tour-info strong {
+                min-width: 100px;
+            }
+            
+            .tour-info-card .tour-price {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигационное меню -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-airplane"></i> {{ site_settings.company_name }}
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">
+                            <i class="bi bi-house"></i> <span class="d-none d-md-inline">Главная</span>
+                        </a>
+                    </li>
+                    {% for page in menu_pages %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == page.get_absolute_url %}active{% endif %}" href="{{ page.get_absolute_url }}">
+                            {% if page.slug == 'about' %}<i class="bi bi-info-circle"></i>
+                            {% elif page.slug == 'transfers' %}<i class="bi bi-car-front"></i>
+                            {% elif page.slug == 'excursions' %}<i class="bi bi-signpost"></i>
+                            {% elif page.slug == 'mice' %}<i class="bi bi-building"></i>
+                            {% elif page.slug == 'contacts' %}<i class="bi bi-telephone"></i>
+                            {% else %}<i class="bi bi-file-text"></i>
+                            {% endif %}
+                            <span class="d-none d-md-inline">{{ page.title }}</span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                    
+                    <!-- Выпадающее меню стран -->
+                    {% if countries_menu %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if '/countries/' in request.path %}active{% endif %}" href="#" id="countriesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-globe"></i> <span class="d-none d-md-inline">Страны</span>
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="countriesDropdown">
+                            {% for country in countries_menu %}
+                            <li>
+                                <a class="dropdown-item" href="{% url 'tours_new:country_detail' country.slug %}">
+                                    {% if country.image %}
+                                    <img src="{{ country.image.url }}" alt="{{ country.name }}" width="20" height="15" class="me-2">
+                                    {% else %}
+                                    <i class="bi bi-flag me-2"></i>
+                                    {% endif %}
+                                    {{ country.name }}
+                                </a>
+                            </li>
+                            {% endfor %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'tours_new:country_list' %}">
+                                    <i class="bi bi-list-ul me-2"></i> Все страны
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    {% endif %}
+                    
+                    <li class="nav-item">
+                        <a class="nav-link {% if '/tours/' in request.path %}active{% endif %}" href="{% url 'tours_new:tour_list' %}">
+                            <i class="bi bi-suitcase"></i> <span class="d-none d-md-inline">Туры</span>
+                        </a>
+                    </li>
+                </ul>
+                <form class="d-flex mt-2 mt-lg-0" action="{% url 'tours_new:tour_list' %}" method="get">
+                    <input class="form-control me-2" type="search" placeholder="Поиск туров..." name="search">
+                    <button class="btn btn-outline-light" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основное содержимое -->
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Футер -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>{{ site_settings.company_name }}</h5>
+                    <p>{{ site_settings.about_text }}</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Контакты</h5>
+                    <p><i class="bi bi-telephone"></i> {{ site_settings.phone }}</p>
+                    <p><i class="bi bi-envelope"></i> {{ site_settings.email }}</p>
+                    <p><i class="bi bi-geo-alt"></i> {{ site_settings.address }}</p>
+                    {% if site_settings.working_hours %}
+                    <p><i class="bi bi-clock"></i> {{ site_settings.working_hours }}</p>
+                    {% endif %}
+                </div>
+                <div class="col-md-4">
+                    <h5>Мы в соцсетях</h5>
+                    <div class="d-flex gap-3 fs-4">
+                        {% if site_settings.facebook_url %}
+                        <a href="{{ site_settings.facebook_url }}" class="text-light"><i class="bi bi-facebook"></i></a>
+                        {% endif %}
+                        {% if site_settings.instagram_url %}
+                        <a href="{{ site_settings.instagram_url }}" class="text-light"><i class="bi bi-instagram"></i></a>
+                        {% endif %}
+                        {% if site_settings.twitter_url %}
+                        <a href="{{ site_settings.twitter_url }}" class="text-light"><i class="bi bi-twitter"></i></a>
+                        {% endif %}
+                        {% if site_settings.youtube_url %}
+                        <a href="{{ site_settings.youtube_url }}" class="text-light"><i class="bi bi-youtube"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p>&copy; {% now "Y" %} {{ site_settings.company_name }}. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Подключение Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Дополнительные скрипты -->
+    {% block extra_scripts %}
+    <script>
+        // Улучшенная функция для исправления карточки с информацией о туре
+        function fixTourCardLayout() {
+            console.log('Запуск функции исправления карточки...');
+            
+            // Ищем правую колонку - попробуем несколько возможных селекторов
+            const rightColumnSelectors = [
+                '.col-md-4', 
+                '.col-lg-4', 
+                '.col-xl-4',
+                '[class*="col-"]:last-child',
+                '.order-2',
+                '.order-last'
+            ];
+            
+            let rightColumn = null;
+            for (const selector of rightColumnSelectors) {
+                rightColumn = document.querySelector(selector);
+                if (rightColumn) {
+                    console.log('Найдена правая колонка с селектором:', selector);
+                    break;
+                }
+            }
+            
+            if (!rightColumn) {
+                console.log('Правая колонка не найдена, ищем любую карточку с информацией о туре');
+                // Если не нашли правую колонку, ищем любую карточку, которая может содержать информацию о туре
+                const possibleCards = document.querySelectorAll('.card');
+                for (const card of possibleCards) {
+                    if (card.textContent.includes('Цена') || card.textContent.includes('Длительность') || 
+                        card.textContent.includes('€') || card.textContent.includes('$') || 
+                        card.textContent.includes('руб') || card.textContent.includes('₽')) {
+                        applyCardStyles(card);
+                        return;
+                    }
+                }
+                return;
+            }
+            
+            // Ищем карточку в правой колонке
+            const card = rightColumn.querySelector('.card');
+            if (!card) {
+                console.log('Карточка в правой колонке не найдена');
+                return;
+            }
+            
+            applyCardStyles(card);
+        }
+
+        // Функция для применения стилей к карточке
+        function applyCardStyles(card) {
+            console.log('Применение стилей к карточке:', card);
+            
+            // Добавляем класс для карточки
+            card.classList.add('tour-info-card');
+            
+            // Применяем стили к карточке
+            Object.assign(card.style, {
+                display: 'flex',
+                flexDirection: 'column',
+                height: '100%'
+            });
+            
+            // Ищем тело карточки
+            let cardBody = card.querySelector('.card-body');
+            if (!cardBody) {
+                // Если нет тела карточки, создаем его
+                cardBody = document.createElement('div');
+                cardBody.className = 'card-body';
+                
+                // Перемещаем все дочерние элементы в cardBody
+                while (card.firstChild) {
+                    cardBody.appendChild(card.firstChild);
+                }
+                
+                card.appendChild(cardBody);
+            }
+            
+            // Применяем стили к телу карточки
+            Object.assign(cardBody.style, {
+                display: 'flex',
+                flexDirection: 'column',
+                flexGrow: '1'
+            });
+            
+            // Ищем блок с информацией о туре
+            let tourInfo = cardBody.querySelector('.tour-info');
+            if (!tourInfo) {
+                // Если нет блока с информацией, ищем элементы, которые могут содержать информацию
+                const possibleInfoElements = cardBody.querySelectorAll('p, ul, ol, div');
+                for (const el of possibleInfoElements) {
+                    if (el.textContent.includes('Цена') || el.textContent.includes('Длительность') || 
+                        el.textContent.includes('€') || el.textContent.includes('$') || 
+                        el.textContent.includes('руб') || el.textContent.includes('₽')) {
+                        tourInfo = el;
+                        break;
+                    }
+                }
+                
+                // Если не нашли, используем все содержимое cardBody кроме кнопок
+                if (!tourInfo) {
+                    tourInfo = document.createElement('div');
+                    tourInfo.className = 'tour-info';
+                    
+                    // Копируем все элементы кроме кнопок
+                    const children = Array.from(cardBody.children);
+                    for (const child of children) {
+                        if (!child.classList.contains('btn') && !child.classList.contains('d-grid')) {
+                            tourInfo.appendChild(child.cloneNode(true));
+                            child.remove();
+                        }
+                    }
+                    
+                    if (tourInfo.children.length > 0) {
+                        cardBody.insertBefore(tourInfo, cardBody.firstChild);
+                    }
+                }
+            }
+            
+            // Применяем стили к блоку информации
+            if (tourInfo) {
+                Object.assign(tourInfo.style, {
+                    flexGrow: '1',
+                    marginBottom: '1rem'
+                });
+            }
+            
+            // Ищем блок с кнопками
+            let buttonContainer = cardBody.querySelector('.d-grid');
+            if (!buttonContainer) {
+                // Ищем кнопки
+                const buttons = cardBody.querySelectorAll('.btn');
+                if (buttons.length > 0) {
+                    buttonContainer = document.createElement('div');
+                    buttonContainer.className = 'd-grid';
+                    
+                    // Перемещаем кнопки в контейнер
+                    for (const btn of buttons) {
+                        buttonContainer.appendChild(btn.cloneNode(true));
+                        btn.remove();
+                    }
+                    
+                    cardBody.appendChild(buttonContainer);
+                }
+            }
+            
+            // Применяем стили к контейнеру кнопок
+            if (buttonContainer) {
+                Object.assign(buttonContainer.style, {
+                    marginTop: 'auto',
+                    paddingTop: '1rem'
+                });
+            }
+            
+            console.log('Стили успешно применены к карточке');
+        }
+
+        // Запускаем функцию при полной загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM полностью загружен');
+            
+            // Запускаем с задержкой для полной загрузки контента
+            setTimeout(fixTourCardLayout, 300);
+            
+            // Дополнительная проверка через 2 секунды на случай динамической загрузки
+            setTimeout(fixTourCardLayout, 2000);
+        });
+
+        // Отслеживаем изменения DOM
+        if (typeof MutationObserver !== 'undefined') {
+            const observer = new MutationObserver(function(mutations) {
+                let shouldRun = false;
+                for (const mutation of mutations) {
+                    if (mutation.addedNodes.length > 0) {
+                        shouldRun = true;
+                        break;
+                    }
+                }
+                if (shouldRun) {
+                    setTimeout(fixTourCardLayout, 500);
+                }
+            });
+            
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+        }
+    </script>
+    {% endblock %}
+</body>
+</html>

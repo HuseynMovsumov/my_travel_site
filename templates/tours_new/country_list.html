@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1>Страны</h1>
+    <div class="row">
+        {% for country in countries %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <!-- Добавляем отладочную информацию -->
+                {% if country.image %}
+                <div class="alert alert-info d-none" id="debug-info-{{ forloop.counter }}">
+                    <p>URL изображения: {{ country.image.url }}</p>
+                    <p>Путь к изображению: {{ country.image.path }}</p>
+                    <p>Изображение существует: {% if country.image %}Да{% else %}Нет{% endif %}</p>
+                </div>
+                {% endif %}
+                
+                {% if country.image %}
+                <img src="{{ country.image.url }}" class="card-img-top" alt="{{ country.name }}" 
+                     style="height: 200px; object-fit: cover;"
+                     onerror="this.style.display='none'; document.getElementById('debug-info-{{ forloop.counter }}').classList.remove('d-none');">
+                {% else %}
+                <img src="{% static 'images/placeholder.jpg' %}" class="card-img-top" alt="Заглушка"
+                     style="height: 200px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ country.name }}</h5>
+                    <p class="card-text">{{ country.description|truncatewords:20 }}</p>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="{% url 'tours_new:country_detail' country.slug %}" class="btn btn-primary w-100">
+                        Смотреть туры
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <p>Пока нет стран.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

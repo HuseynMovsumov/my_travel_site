@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load embed_video_tags %}  <!-- Добавляем загрузку тегов для видео -->
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    {% if page.image %}
+    <div class="text-center mb-4">
+        <img src="{{ page.image.url }}" alt="{{ page.title }}" class="img-fluid rounded">
+    </div>
+    {% endif %}
+    
+    <!-- Добавляем блок для отображения видео -->
+    {% if page.video_url %}
+    <div class="video-container mb-4">
+        {% video page.video_url as my_video %}
+        {% video my_video "medium" %}
+        {% endvideo %}
+    </div>
+    {% endif %}
+    
+    <div class="content-section">
+        <h1 class="display-4">{{ page.title }}</h1>
+        <div class="page-content">
+            {{ page.content|safe }}
+        </div>
+    </div>
+</div>
+{% endblock %}

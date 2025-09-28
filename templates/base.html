@@ -1,0 +1,1063 @@
+{% load static %}
+{% load menu_tags %}
+{% load embed_video_tags %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Основные SEO мета-теги -->
+    <title>{% block title %}{% if meta_title %}{{ meta_title }}{% else %}{{ site_settings.company_name }}{% endif %}{% endblock %}</title>
+    <meta name="description" content="{% block description %}{% if meta_description %}{{ meta_description }}{% else %}{{ site_settings.default_meta_description }}{% endif %}{% endblock %}">
+    <meta name="keywords" content="{% block keywords %}{% if meta_keywords %}{{ meta_keywords }}{% else %}{{ site_settings.default_meta_keywords }}{% endif %}{% endblock %}">
+    
+    <!-- Open Graph мета-теги -->
+    <meta property="og:title" content="{% block og_title %}{% if meta_title %}{{ meta_title }}{% else %}{{ site_settings.company_name }}{% endif %}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{% if meta_description %}{{ meta_description }}{% else %}{{ site_settings.default_meta_description }}{% endif %}{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{% if og_image %}{{ request.scheme }}://{{ request.get_host }}{{ og_image.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/og-default.jpg' %}{% endif %}{% endblock %}">
+    <meta property="og:url" content="{{ canonical_url|default:request.build_absolute_uri }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ site_settings.company_name }}">
+    <meta property="og:locale" content="ru_RU">
+    
+    <!-- Twitter Card мета-теги -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}{% if meta_title %}{{ meta_title }}{% else %}{{ site_settings.company_name }}{% endif %}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}{% if meta_description %}{{ meta_description }}{% else %}{{ site_settings.default_meta_description }}{% endif %}{% endblock %}">
+    <meta name="twitter:image" content="{% block twitter_image %}{% if og_image %}{{ request.scheme }}://{{ request.get_host }}{{ og_image.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/og-default.jpg' %}{% endif %}{% endblock %}">
+    
+    <!-- Канонический URL -->
+    <link rel="canonical" href="{{ canonical_url|default:request.build_absolute_uri }}">
+    
+    <!-- Schema.org structured data -->
+    {% include 'includes/structured_data.html' %}
+    
+    <!-- Preload критичных ресурсов -->
+    <link rel="preload" href="{% static 'css/style.css' %}?v={% now 'U' %}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" as="script">
+    
+    <!-- Favicon -->
+    {% if site_appearance.favicon %}
+    <link rel="icon" href="{{ site_appearance.favicon.url }}" type="image/x-icon">
+    <link rel="apple-touch-icon" href="{{ site_appearance.favicon.url }}">
+    {% else %}
+    <link rel="icon" href="{% static 'images/favicon.ico' %}" type="image/x-icon">
+    {% endif %}
+    
+    <!-- Подключение Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- Подключение пользовательских стилей -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v={% now 'U' %}" media="print" onload="this.media='all'">
+    
+    <!-- Подключение Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    
+    <!-- Динамические стили на основе настроек -->
+    <style>
+        :root {
+            --primary-color: {{ site_appearance.primary_color|default:'#4F6DF5' }};
+            --secondary-color: {{ site_appearance.secondary_color|default:'#FF6B6B' }};
+            --accent-color: {{ site_appearance.accent_color|default:'#36B37E' }};
+            --text-color: {{ site_appearance.text_color|default:'#333333' }};
+            --background-color: {{ site_appearance.background_color|default:'#FFFFFF' }};
+            --light-text: #ffffff;
+            --dark-text: #333333;
+            
+            /* Новые переменные для блоков главной страницы */
+            --regions-bg-color: {{ site_appearance.regions_bg_color|default:'#031d29' }};
+            --regions-text-color: {{ site_appearance.regions_text_color|default:'#ffffff' }};
+            --regions-btn-color: {{ site_appearance.regions_btn_color|default:'#054267' }};
+            --regions-btn-text-color: {{ site_appearance.regions_btn_text_color|default:'#ffffff' }};
+            
+            --tours-bg-color: {{ site_appearance.tours_bg_color|default:'#031d29' }};
+            --tours-text-color: {{ site_appearance.tours_text_color|default:'#ffffff' }};
+            --tours-btn-color: {{ site_appearance.tours_btn_color|default:'#054267' }};
+            --tours-btn-text-color: {{ site_appearance.tours_btn_text_color|default:'#ffffff' }};
+            
+            --excursions-bg-color: {{ site_appearance.excursions_bg_color|default:'#031d29' }};
+            --excursions-text-color: {{ site_appearance.excursions_text_color|default:'#ffffff' }};
+            --excursions-btn-color: {{ site_appearance.excursions_btn_color|default:'#054267' }};
+            --excursions-btn-text-color: {{ site_appearance.excursions_btn_text_color|default:'#ffffff' }};
+        }
+        
+        /* Критичные стили для первоначальной отрисовки */
+        body {
+            background-color: var(--background-color) !important;
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+        
+        {% if site_appearance.background_image %}
+        body {
+            background-image: url('{{ site_appearance.background_image.url }}') !important;
+            background-size: cover !important;
+            background-position: center !important;
+            background-attachment: fixed !important;
+            background-repeat: no-repeat !important;
+        }
+        {% endif %}
+        
+        .navbar {
+            background-color: var(--primary-color) !important;
+            min-height: 60px;
+        }
+        
+        .footer {
+            background-color: var(--primary-color) !important;
+            color: white !important;
+            padding: 2rem 0;
+        }
+        
+        /* Стили для обеспечения видимости контента до загрузки CSS */
+        .critical-visibility {
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+        
+        .loading .critical-visibility {
+            opacity: 0;
+        }
+
+        /* СТИЛИ ДЛЯ ВЫПАДАЮЩЕГО МЕНЮ ПУТЕШЕСТВИЯ */
+        .travel-dropdown .dropdown-menu {
+            max-height: 400px;
+            overflow-y: auto;
+            min-width: 280px;
+            background-color: #031d29 !important;
+            border: none !important;
+        }
+
+        .travel-category-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .travel-category-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            white-space: nowrap;
+            color: white !important;
+        }
+
+        .travel-category-item:hover {
+            background-color: #054267 !important;
+            color: white !important;
+        }
+
+        /* Стили для меню стран */
+        #countriesDropdown + .dropdown-menu {
+            background-color: #031d29 !important;
+            border: none !important;
+        }
+
+        #countriesDropdown + .dropdown-menu .dropdown-item {
+            color: white !important;
+        }
+
+        #countriesDropdown + .dropdown-menu .dropdown-item:hover {
+            background-color: #054267 !important;
+            color: white !important;
+        }
+
+        #countriesDropdown + .dropdown-menu .dropdown-item img {
+            width: 20px;
+            height: 15px;
+            object-fit: cover;
+        }
+
+        /* ИСПРАВЛЕНИЯ ДЛЯ РАЗДЕЛОВ ПУТЕШЕСТВИЙ, ТУРОВ И ЭКСКУРСИЙ */
+        
+        /* Разделы путешествий - белый текст и темный фон без обводки */
+        .travel-category-page h1,
+        .travel-category-page h2,
+        .travel-category-page h3,
+        .travel-category-page h4,
+        .travel-category-page h5,
+        .travel-category-page h6,
+        .travel-category-page p,
+        .travel-category-page span,
+        .travel-category-page div,
+        .travel-category-page li {
+            color: white !important;
+        }
+
+        .travel-category-page .card,
+        .travel-category-page .card-body {
+            background-color: #031d29 !important;
+            color: white !important;
+            border: none !important;
+        }
+
+        .travel-category-page .card-title,
+        .travel-category-page .card-text {
+            color: white !important;
+        }
+
+        /* Экскурсии и туры - темный фон без обводки */
+        .tour-list-page .card,
+        .excursion-list-page .card,
+        .tour-detail-page .card,
+        .excursion-detail-page .card {
+            background-color: #031d29 !important;
+            color: white !important;
+            border: none !important;
+        }
+
+        .tour-list-page .card-title,
+        .tour-list-page .card-text,
+        .excursion-list-page .card-title,
+        .excursion-list-page .card-text,
+        .tour-detail-page .card-title,
+        .tour-detail-page .card-text,
+        .excursion-detail-page .card-title,
+        .excursion-detail-page .card-text {
+            color: white !important;
+        }
+
+        /* Общие стили для темных страниц */
+        .dark-page {
+            background-color: #021521 !important;
+            color: white !important;
+        }
+
+        .dark-page .container,
+        .dark-page .container-fluid {
+            background-color: transparent !important;
+            color: white !important;
+        }
+
+        .dark-page h1,
+        .dark-page h2,
+        .dark-page h3,
+        .dark-page h4,
+        .dark-page h5,
+        .dark-page h6,
+        .dark-page p,
+        .dark-page span,
+        .dark-page div,
+        .dark-page li {
+            color: white !important;
+        }
+
+        /* ОСНОВНОЙ КОНТЕЙНЕР ДЛЯ ВСЕГО КОНТЕНТА КРОМЕ СЛАЙДЕРА */
+        main.container {
+            padding-top: 2rem !important;
+            padding-bottom: 2rem !important;
+        }
+
+        /* ИСКЛЮЧЕНИЕ ДЛЯ ГЛАВНОЙ СТРАНИЦЫ - СЛАЙДЕР ДОЛЖЕН БЫТЬ ПОЛНОЭКРАННЫМ */
+        body.home-page main.container {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            max-width: 100% !important;
+        }
+
+        /* ПРОДВИНУТЫЙ СЛАЙДЕР С АНИМАЦИЯМИ И ЭФФЕКТАМИ */
+        .hero-slider-container {
+            width: 100vw;
+            position: relative;
+            left: 50%;
+            right: 50%;
+            margin-left: -50vw;
+            margin-right: -50vw;
+            overflow: hidden;
+            height: 100vh;
+            min-height: 600px;
+        }
+        
+        .hero-slider {
+            height: 100%;
+            width: 100%;
+        }
+        
+        .main-swiper {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .swiper-slide {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .slide-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: transform 10s ease;
+            will-change: transform;
+            transform: scale(1.15);
+        }
+        
+        .swiper-slide-active .slide-background {
+            transform: scale(1);
+        }
+        
+        .slide-background::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.5) 100%);
+            z-index: 1;
+        }
+        
+        .slide-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            color: white;
+            text-align: center;
+            width: 80%;
+            max-width: 900px;
+            opacity: 0;
+            transition: all 0.8s ease 0.3s;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+        }
+        
+        .swiper-slide-active .slide-content {
+            opacity: 1;
+        }
+        
+        .slide-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            transform: translateY(30px);
+            opacity: 0;
+            transition: all 0.7s ease 0.5s;
+        }
+        
+        .slide-description {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            transform: translateY(30px);
+            opacity: 0;
+            transition: all 0.7s ease 0.7s;
+        }
+        
+        .slide-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            transform: translateY(30px);
+            opacity: 0;
+            transition: all 0.7s ease 0.9s;
+        }
+        
+        .swiper-slide-active .slide-title,
+        .swiper-slide-active .slide-description,
+        .swiper-slide-active .slide-buttons {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .slide-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 32px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 1rem;
+            min-width: 160px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .slide-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.6s ease;
+        }
+        
+        .slide-btn:hover::before {
+            left: 100%;
+        }
+        
+        .slide-btn-primary {
+            background: var(--primary-color) !important;
+            color: white !important;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .slide-btn-primary:hover {
+            background: var(--secondary-color) !important;
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .slide-btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.15);
+        }
+        
+        .slide-btn-secondary:hover {
+            background: white;
+            color: #333;
+            box-shadow: 0 6px 18px rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px) scale(1.03);
+        }
+        
+        .swiper-button-next,
+        .swiper-button-prev {
+            color: white;
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+            margin-top: -30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .swiper-button-next:after,
+        .swiper-button-prev:after {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .swiper-button-next:hover,
+        .swiper-button-prev:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .swiper-pagination {
+            bottom: 30px !important;
+        }
+        
+        .swiper-pagination-bullet {
+            width: 14px;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.7);
+            opacity: 1;
+            transition: all 0.3s ease;
+            border-radius: 7px;
+        }
+        
+        .swiper-pagination-bullet-active {
+            background: var(--accent-color) !important;
+            width: 35px;
+            border-radius: 10px;
+            transform: scale(1.1);
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+        
+        .swiper-autoplay-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.15);
+            z-index: 20;
+        }
+        
+        .swiper-autoplay-progress-bar {
+            height: 100%;
+            width: 0;
+            background: var(--accent-color) !important;
+            transition: width 0.1s linear;
+        }
+
+        /* Адаптивность для слайдера */
+        @media (max-width: 1200px) {
+            .slide-title {
+                font-size: 3rem;
+            }
+            
+            .slide-description {
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .slide-title {
+                font-size: 2.5rem;
+            }
+            
+            .slide-description {
+                font-size: 1.1rem;
+            }
+            
+            .slide-btn {
+                padding: 12px 28px;
+                font-size: 0.95rem;
+                min-width: 140px;
+            }
+            
+            .swiper-button-next,
+            .swiper-button-prev {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .swiper-button-next:after,
+            .swiper-button-prev:after {
+                font-size: 20px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero-slider-container {
+                height: 80vh;
+                min-height: 500px;
+            }
+            
+            .slide-title {
+                font-size: 2.2rem;
+            }
+            
+            .slide-description {
+                font-size: 1rem;
+                margin-bottom: 25px;
+            }
+            
+            .slide-buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            .slide-btn {
+                width: 200px;
+                padding: 12px 24px;
+            }
+            
+            .swiper-button-next,
+            .swiper-button-prev {
+                width: 45px;
+                height: 45px;
+                display: none; /* Скрываем на мобильных для экономии места */
+            }
+            
+            .swiper-pagination-bullet {
+                width: 12px;
+                height: 12px;
+            }
+            
+            .swiper-pagination-bullet-active {
+                width: 30px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .hero-slider-container {
+                height: 70vh;
+                min-height: 400px;
+            }
+            
+            .slide-title {
+                font-size: 1.8rem;
+            }
+            
+            .slide-description {
+                font-size: 0.95rem;
+            }
+            
+            .slide-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+                min-width: 140px;
+            }
+            
+            .swiper-pagination {
+                bottom: 20px !important;
+            }
+        }
+
+        /* Специфичные стили для элементов, которые могут быть переопределены Bootstrap */
+        body .bg-light {
+            background-color: var(--background-color) !important;
+            color: var(--text-color) !important;
+        }
+
+        body .text-dark {
+            color: var(--text-color) !important;
+        }
+
+        body .border {
+            border-color: rgba(0,0,0,0.125) !important;
+        }
+
+        /* Стили для элементов форм */
+        body .form-control {
+            background-color: var(--background-color) !important;
+            color: var(--text-color) !important;
+            border-color: rgba(0,0,0,0.125) !important;
+        }
+
+        body .form-control:focus {
+            border-color: var(--accent-color) !important;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25) !important;
+        }
+
+        /* Сделать так */
+        body {
+            color: var(--text-color);
+        }
+
+        /* Переопределение цветов для конкретных элементов на темном фоне */
+        .bg-dark, .bg-primary {
+            color: white !important;
+        }
+
+        .bg-dark h1, .bg-dark h2, .bg-dark h3, .bg-dark h4, .bg-dark h5, .bg-dark h6,
+        .bg-dark p, .bg-dark span, .bg-dark div, .bg-dark li,
+        .bg-primary h1, .bg-primary h2, .bg-primary h3, .bg-primary h4, .bg-primary h5, .bg-primary h6,
+        .bg-primary p, .bg-primary span, .bg-primary div, .bg-primary li {
+            color: white !important;
+        }
+
+        /* Оптимизация загрузки веб-шрифтов */
+        @font-face {
+            font-family: 'Segoe UI';
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+            src: local('Segoe UI'), local('SegoeUI');
+        }
+
+        /* Оптимизация для снижения CLS (Cumulative Layout Shift) */
+        img {
+            aspect-ratio: attr(width) / attr(height);
+        }
+
+        /* Улучшение производительности анимаций */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* Стили для темной темы */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text-color: #f8f9fa;
+                --background-color: #212529;
+            }
+            
+            .card {
+                background-color: #2c3034;
+                border-color: #495057;
+            }
+        }
+
+        /* Оптимизация для печати */
+        @media print {
+            .navbar,
+            .footer,
+            .btn,
+            .hero-slider-container {
+                display: none !important;
+            }
+            
+            .card {
+                break-inside: avoid;
+            }
+            
+            body {
+                font-size: 12pt;
+                line-height: 1.5;
+                color: #000;
+                background: #fff;
+            }
+        }
+    </style>
+    
+    <!-- Дополнительные стили для конкретных страниц -->
+    {% block extra_styles %}{% endblock %}
+    
+    <noscript>
+        <!-- Резервная копия для случаев, когда JavaScript отключен -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+        <link rel="stylesheet" href="{% static 'css/style.css' %}?v={% now 'U' %}">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    </noscript>
+</head>
+<body class="loading">
+    <!-- Навигационное меню -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top" itemscope itemtype="https://schema.org/SiteNavigationElement">
+        <div class="container">
+            <a class="navbar-brand" href="/" itemprop="url">
+                {% if site_appearance.logo %}
+                    <img src="{{ site_appearance.logo.url }}" alt="{{ site_settings.company_name }}" height="40" class="d-inline-block align-text-top" loading="lazy" itemprop="logo">
+                {% else %}
+                    <i class="bi bi-airplane" itemprop="logo"></i> <span itemprop="name">{{ site_settings.company_name }}</span>
+                {% endif %}
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Переключить навигацию">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item" itemprop="name">
+                        <a class="nav-link" href="/" id="home-link" itemprop="url">
+                            <i class="bi bi-house"></i> Главная
+                        </a>
+                    </li>
+                    
+                    <!-- Меню Путешествия -->
+                    {% get_travel_categories as travel_categories %}
+                    {% if travel_categories %}
+                    <li class="nav-item dropdown travel-dropdown" itemprop="name">
+                        <a class="nav-link dropdown-toggle" href="#" id="travelDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" itemprop="url">
+                            <i class="bi bi-suitcase"></i> Путешествия
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="travelDropdown">
+                            {% for category in travel_categories %}
+                            <li itemprop="name">
+                                <a class="dropdown-item travel-category-item" href="{{ category.get_absolute_url }}" itemprop="url">
+                                    {% if category.image %}
+                                    <img src="{{ category.image.url }}" alt="{{ category.name }}" class="travel-category-icon" loading="lazy" onerror="this.onerror=null; this.src='{% static 'images/placeholder.jpg' %}'">
+                                    {% else %}
+                                    <i class="bi bi-folder me-2"></i>
+                                    {% endif %}
+                                    {{ category.name }}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    {% endif %}
+                    
+                    <!-- Остальные пункты меню -->
+                    {% for page in menu_pages %}
+                    <li class="nav-item" itemprop="name">
+                        <a class="nav-link" href="{{ page.get_absolute_url }}" id="{{ page.slug }}-link" itemprop="url">
+                            {% if page.slug == 'about' %}<i class="bi bi-info-circle"></i>
+                            {% elif page.slug == 'transfers' %}<i class="bi bi-car-front"></i>
+                            {% elif page.slug == 'excursions' %}<i class="bi bi-signpost"></i>
+                            {% elif page.slug == 'mice' %}<i class="bi bi-building"></i>
+                            {% elif page.slug == 'contacts' %}<i class="bi bi-telephone"></i>
+                            {% else %}<i class="bi bi-file-text"></i>
+                            {% endif %}
+                            {{ page.title }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                    
+                    <!-- Выпадающее меню стран -->
+                    {% if countries_menu %}
+                    <li class="nav-item dropdown" itemprop="name">
+                        <a class="nav-link dropdown-toggle" href="#" id="countriesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" itemprop="url">
+                            <i class="bi bi-globe"></i> Страны
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="countriesDropdown">
+                            {% for country in countries_menu %}
+                            {% if country.is_active %}
+                            <li itemprop="name">
+                                <a class="dropdown-item" href="{% url 'tours_new:country_detail' country.slug %}" itemprop="url">
+                                    {% if country.image %}
+                                    <img src="{{ country.image.url }}" alt="{{ country.name }}" width="20" height="15" class="me-2" loading="lazy" onerror="this.onerror=null; this.src='{% static 'images/placeholder.jpg' %}'">
+                                    {% else %}
+                                    <i class="bi bi-flag me-2"></i>
+                                    {% endif %}
+                                    {{ country.name }}
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% endfor %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li itemprop="name">
+                                <a class="dropdown-item" href="{% url 'tours_new:country_list' %}" itemprop="url">
+                                    <i class="bi bi-list-ul me-2"></i> Все страны
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    {% endif %}
+                    
+                    <li class="nav-item" itemprop="name">
+                        <a class="nav-link" href="{% url 'tours_new:tour_list' %}" id="tours-link" itemprop="url">
+                            <i class="bi bi-suitcase"></i> Туры
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основное содержимое -->
+    <main class="container critical-visibility">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Футер -->
+    <footer class="footer mt-5 critical-visibility" itemscope itemtype="https://schema.org/WPFooter">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5 itemprop="name">{{ site_settings.company_name }}</h5>
+                    <p itemprop="description">{{ site_settings.about_text }}</p>
+                </div>
+                <div class="col-md-4" itemscope itemtype="https://schema.org/ContactPoint">
+                    <h5>Контакты</h5>
+                    <p><i class="bi bi-telephone"></i> <span itemprop="telephone">{{ site_settings.phone }}</span></p>
+                    <p><i class="bi bi-envelope"></i> <span itemprop="email">{{ site_settings.email }}</span></p>
+                    <p><i class="bi bi-geo-alt"></i> <span itemprop="address">{{ site_settings.address }}</span></p>
+                    {% if site_settings.working_hours %}
+                    <p><i class="bi bi-clock"></i> <span itemprop="hoursAvailable">{{ site_settings.working_hours }}</span></p>
+                    {% endif %}
+                </div>
+                <div class="col-md-4">
+                    <h5>Мы в соцсетях</h5>
+                    <div class="d-flex gap-3 fs-4">
+                        {% if site_settings.facebook_url %}
+                        <a href="{{ site_settings.facebook_url }}" class="text-light" aria-label="Facebook" itemprop="sameAs"><i class="bi bi-facebook"></i></a>
+                        {% endif %}
+                        {% if site_settings.instagram_url %}
+                        <a href="{{ site_settings.instagram_url }}" class="text-light" aria-label="Instagram" itemprop="sameAs"><i class="bi bi-instagram"></i></a>
+                        {% endif %}
+                        {% if site_settings.twitter_url %}
+                        <a href="{{ site_settings.twitter_url }}" class="text-light" aria-label="Twitter" itemprop="sameAs"><i class="bi bi-twitter"></i></a>
+                        {% endif %}
+                        {% if site_settings.youtube_url %}
+                        <a href="{{ site_settings.youtube_url }}" class="text-light" aria-label="YouTube" itemprop="sameAs"><i class="bi bi-youtube"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p>&copy; {% now "Y" %} <span itemprop="copyrightYear">{% now "Y" %}</span> {{ site_settings.company_name }}. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Подключение Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+    
+    <!-- Подключение Swiper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
+    
+    <!-- Скрипт для активации меню и добавления классов для страниц -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Убираем класс loading после загрузки страницы
+            document.body.classList.remove('loading');
+            
+            // Получаем текущий URL
+            const currentUrl = window.location.pathname;
+            
+            // Добавляем классы для страниц
+            if (currentUrl.includes('/travel/')) {
+                document.body.classList.add('travel-category-page', 'dark-page');
+            } else if (currentUrl.includes('/mice')) {
+                document.body.classList.add('mice-page', 'dark-page');
+            } else if (currentUrl.includes('/contacts')) {
+                document.body.classList.add('contacts-page', 'dark-page');
+            } else if (currentUrl.includes('/tours')) {
+                document.body.classList.add('tour-list-page', 'dark-page');
+            } else if (currentUrl.includes('/excursions')) {
+                document.body.classList.add('excursion-list-page', 'dark-page');
+            } else if (currentUrl.includes('/tour/')) {
+                document.body.classList.add('tour-detail-page', 'dark-page');
+            } else if (currentUrl.includes('/excursion/')) {
+                document.body.classList.add('excursion-detail-page', 'dark-page');
+            }
+            
+            // Для главной страницы добавляем специальный класс
+            if (currentUrl === '/' || currentUrl === '/index.html' || currentUrl.endsWith('.html')) {
+                document.body.classList.add('home-page');
+            }
+            
+            // Находим все элементы навигации
+            const homeLink = document.getElementById('home-link');
+            const excursionsLink = document.getElementById('excursions-link');
+            const toursLink = document.getElementById('tours-link');
+            const countriesDropdown = document.getElementById('countriesDropdown');
+            const travelDropdown = document.getElementById('travelDropdown');
+            
+            const homeItem = homeLink?.closest('.nav-item');
+            const excursionsItem = excursionsLink?.closest('.nav-item');
+            const toursItem = toursLink?.closest('.nav-item');
+            const countriesItem = countriesDropdown?.closest('.nav-item');
+            const travelItem = travelDropdown?.closest('.nav-item');
+            
+            // Сначала удаляем активные классы со всех пунктов
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Проверяем текущий URL и активируем соответствующий пункт
+            if (currentUrl === '/' || currentUrl === '/index.html' || currentUrl.endsWith('.html')) {
+                if (homeItem) homeItem.classList.add('active');
+            } else if (currentUrl.includes('/excursions')) {
+                if (excursionsItem) excursionsItem.classList.add('active');
+            } else if (currentUrl.includes('/country') || currentUrl.includes('/countries')) {
+                if (countriesItem) countriesItem.classList.add('active');
+            } else if (currentUrl.includes('/travel')) {
+                if (travelItem) travelItem.classList.add('active');
+            } else if (currentUrl.includes('/tours')) {
+                if (toursItem) toursItem.classList.add('active');
+            }
+            
+            // Для выпадающего меню стран также проверяем дочерние элементы
+            const countryLinks = document.querySelectorAll('#countriesDropdown + .dropdown-menu .dropdown-item');
+            countryLinks.forEach(link => {
+                if (link.getAttribute('href') === currentUrl) {
+                    if (countriesItem) countriesItem.classList.add('active');
+                }
+            });
+            
+            // Для выпадающего меню путешествий проверяем дочерние элементы
+            const travelLinks = document.querySelectorAll('#travelDropdown + .dropdown-menu .dropdown-item');
+            travelLinks.forEach(link => {
+                if (link.getAttribute('href') === currentUrl) {
+                    if (travelItem) travelItem.classList.add('active');
+                }
+            });
+            
+            // Активируем дополнительные страницы из menu_pages
+            {% for page in menu_pages %}
+            try {
+                const {{ page.slug }}Link = document.getElementById('{{ page.slug }}-link');
+                if ({{ page.slug }}Link && currentUrl === '{{ page.get_absolute_url }}') {
+                    {{ page.slug }}Link.closest('.nav-item').classList.add('active');
+                }
+            } catch (e) {
+                console.error("Ошибка при активации страницы {{ page.slug }}:", e);
+            }
+            {% endfor %}
+
+            // Управление скроллом в меню Путешествия
+            const travelMenu = document.querySelector('.travel-dropdown .dropdown-menu');
+            if (travelMenu) {
+                const items = travelMenu.querySelectorAll('.travel-category-item');
+                if (items.length > 8) {
+                    travelMenu.style.maxHeight = '400px';
+                    travelMenu.style.overflowY = 'auto';
+                }
+            }
+
+            // Инициализация продвинутого слайдера
+            const swiperEl = document.querySelector('.main-swiper');
+            if (swiperEl) {
+                const swiper = new Swiper('.main-swiper', {
+                    loop: true,
+                    autoplay: {
+                        delay: 6000,
+                        disableOnInteraction: false,
+                    },
+                    pagination: {
+                        el: '.swiper-pagination',
+                        clickable: true,
+                    },
+                    navigation: {
+                        nextEl: '.swiper-button-next',
+                        prevEl: '.swiper-button-prev',
+                    },
+                    effect: 'fade',
+                    fadeEffect: {
+                        crossFade: true
+                    },
+                    speed: 1200,
+                    on: {
+                        init: function() {
+                            const autoplayProgress = document.querySelector('.swiper-autoplay-progress-bar');
+                            if (autoplayProgress) {
+                                autoplayProgress.style.width = '100%';
+                            }
+                        },
+                        slideChangeTransitionStart: function() {
+                            const autoplayProgress = document.querySelector('.swiper-autoplay-progress-bar');
+                            if (autoplayProgress) {
+                                autoplayProgress.style.width = '0%';
+                            }
+                        },
+                        autoplayTimeLeft: function(swiper, time, progress) {
+                            const autoplayProgress = document.querySelector('.swiper-autoplay-progress-bar');
+                            if (autoplayProgress) {
+                                autoplayProgress.style.width = (100 - progress * 100) + '%';
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+    
+    <!-- Дополнительные скрипты для обработки изображений -->
+    <script>
+        // Функция для обработки ошибок загрузки изображений
+        function handleImageError(img) {
+            const placeholder = '{% static "images/placeholder.jpg" %}';
+            
+            if (img.src.includes('placeholder.jpg')) {
+                return;
+            }
+            
+            img.onerror = null;
+            img.src = placeholder;
+            img.classList.add('image-error');
+        }
+        
+        // Обработка всех изображений на странице
+        document.addEventListener('DOMContentLoaded', function() {
+            const images = document.querySelectorAll('img');
+            
+            images.forEach(img => {
+                img.onerror = function() {
+                    handleImageError(this);
+                };
+                
+                if (img.complete && img.naturalHeight === 0) {
+                    handleImageError(img);
+                }
+                
+                if (!img.hasAttribute('loading')) {
+                    img.setAttribute('loading', 'lazy');
+                }
+            });
+        });
+    </script>
+    
+    <!-- Дополнительные скрипты -->
+    {% block extra_scripts %}{% endblock %}
+    
+    <!-- Блок для дополнительной структурированной разметки -->
+    {% block page_structured_data %}{% endblock %}
+</body>
+</html>

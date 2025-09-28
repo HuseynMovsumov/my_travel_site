@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load embed_video_tags %}
+
+{% block extra_styles %}
+<style>
+    /* Стили для изображения страницы - как в разделе Путешествия (кухня Азербайджана) */
+    .category-header {
+        position: relative;
+        width: 100vw;
+        left: 50%;
+        right: 50%;
+        margin-left: -50vw;
+        margin-right: -50vw;
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+    
+    .category-image {
+        width: 100%;
+        height: 600px;
+        object-fit: cover;
+        display: block;
+    }
+    
+    .category-title {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(transparent, rgba(0,0,0,0.8));
+        color: white;
+        padding: 2rem;
+        margin: 0;
+        text-align: center;
+        font-size: 2.5rem;
+        font-weight: bold;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+    
+    /* Адаптивность для заголовка */
+    @media (max-width: 768px) {
+        .category-title {
+            font-size: 1.8rem;
+            padding: 1rem;
+        }
+        
+        .category-image {
+            height: 360px;
+        }
+    }
+
+    /* Стили для карточек услуг */
+    .service-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+    }
+    
+    .service-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .service-card .card-img-top {
+        height: 200px;
+        object-fit: cover;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Выносим category-header из контейнера для полной ширины -->
+{% if page.image %}
+<div class="category-header">
+    <img src="{{ page.image.url }}" class="category-image" alt="{{ page.title }}">
+    <h1 class="category-title">{{ page.title }}</h1>
+</div>
+{% endif %}
+
+<div class="container mt-4">
+    <!-- Хлебные крошки -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Главная</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ page.title }}</li>
+        </ol>
+    </nav>
+
+    <!-- Добавленный блок для видео страницы -->
+    {% if page.video_url %}
+    <div class="video-container mb-4">
+        {% video page.video_url as my_video %}
+        {% video my_video "medium" %}
+        {% endvideo %}
+    </div>
+    {% endif %}
+    
+    <div class="page-content">
+        {{ page.content|safe }}
+    </div>
+    
+    {% if services %}
+    <div class="row mt-5">
+        <h3>Наши услуги трансфера</h3>
+        {% for service in services %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 service-card">
+                {% if service.image %}
+                <img src="{{ service.image.url }}" class="card-img-top" alt="{{ service.title }}">
+                {% endif %}
+                
+                <!-- Добавленный блок для видео услуги -->
+                {% if service.video_url %}
+                <div class="video-container">
+                    {% video service.video_url as my_video %}
+                    {% video my_video "medium" %}
+                    {% endvideo %}
+                </div>
+                {% endif %}
+                
+                <div class="card-body">
+                    <h5 class="card-title">{{ service.title }}</h5>
+                    <p class="card-text">{{ service.description }}</p>
+                    <p class="card-text"><strong>Цена: {{ service.price }} ₼</strong></p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

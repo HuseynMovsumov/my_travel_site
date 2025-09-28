@@ -1,0 +1,22 @@
+/* Стили для главной страницы - только специфичные */
+.section-blocks { 
+    padding: 4rem 0; 
+}
+
+.section-card { 
+    height: 100%; 
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Центрирование контента */
+.section-content h3, 
+.section-content p {
+    text-align: center !important;
+}
+
+.section-content .btn {
+    display: block;
+    margin: 0 auto;
+}

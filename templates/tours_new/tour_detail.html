@@ -1,0 +1,442 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Специальные стили для тура по Баку */
+    {% if tour.title == "Тур по Баку" or tour.id == 123 %}
+    .tour-description {
+        font-size: 18px;
+        line-height: 1.6;
+    }
+    {% endif %}
+
+    /* Стили для информации о туре - ИСПРАВЛЕННЫЕ */
+    .tour-info-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    
+    .tour-info-card .card-body {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+    
+    .tour-info-card .tour-info {
+        flex-grow: 1;
+        margin-bottom: 1rem;
+    }
+    
+    .tour-info-card .d-grid {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid #eee;
+    }
+    
+    .tour-info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .tour-info-label {
+        font-weight: 600;
+        color: #34495e;
+    }
+    
+    .tour-info-value {
+        color: #2c3e50;
+    }
+    
+    .tour-price-highlight {
+        font-weight: 700;
+        color: #e74c3c;
+        font-size: 1.5rem;
+        padding: 0.5rem 0;
+        margin-bottom: 1rem;
+        border-bottom: 2px solid #0d6efd;
+    }
+
+    /* Улучшенные стили для кнопок в карточке */
+    .btn-tour {
+        border-radius: 0.5rem;
+        padding: 12px 0;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-tour-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        border: none;
+    }
+    
+    .btn-tour-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+    }
+
+    /* Адаптивные стили для мобильных устройств */
+    @media (max-width: 768px) {
+        .tour-info-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .tour-info-label {
+            margin-bottom: 5px;
+        }
+        
+        .tour-price-highlight {
+            font-size: 1.3rem;
+        }
+    }
+
+    /* Стили для формы */
+    .booking-form {
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        padding: 2rem;
+    }
+
+    /* СТИЛИ ДЛЯ ГАЛЕРЕИ БЕЗ БЕЛЫХ ПОЛОС */
+    .tour-gallery {
+        display: flex;
+        flex-wrap: wrap;
+        margin: -5px; /* Компенсируем отступы между карточками */
+    }
+
+    .tour-gallery .row {
+        --bs-gutter-x: 0;
+        margin: 0;
+        width: 100%;
+    }
+
+    .tour-gallery .col-lg-3,
+    .tour-gallery .col-md-4,
+    .tour-gallery .col-sm-6 {
+        padding: 5px; /* Минимальные отступы между карточками */
+        margin: 0;
+        display: flex;
+    }
+
+    .tour-gallery .card {
+        padding: 0;
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tour-gallery .card-img-top {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        display: block;
+        flex-shrink: 0;
+        transition: transform 0.5s ease;
+    }
+
+    .tour-gallery .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+
+    .tour-gallery .card:hover .card-img-top {
+        transform: scale(1.1);
+    }
+
+    /* Гарантированно убираем все отступы */
+    .tour-gallery * {
+        box-sizing: border-box;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'tours_new:tour_list' %}">Туры</a></li>
+                    {% if tour.country %}
+                    <li class="breadcrumb-item"><a href="{% url 'tours_new:country_detail' tour.country.slug %}">{{ tour.country.name }}</a></li>
+                    {% endif %}
+                    <li class="breadcrumb-item active" aria-current="page">{{ tour.title }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <h1 class="mb-4">{{ tour.title }}</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Увеличиваем изображение до 8 колонок -->
+        {% if tour.main_image %}
+        <div class="col-md-8 mb-4">
+            <img src="{{ tour.main_image.url }}" class="img-fluid rounded shadow w-100" alt="{{ tour.title }}" style="max-height: 500px; object-fit: cover;">
+        </div>
+        {% endif %}
+        
+        <!-- Уменьшаем блок информации до 4 колонок -->
+        <div class="{% if tour.main_image %}col-md-4{% else %}col-md-12{% endif %} mb-4">
+            <!-- ИСПРАВЛЕННАЯ КАРТОЧКА С ИНФОРМАЦИЕЙ О ТУРЕ -->
+            <div class="card shadow h-100 tour-info-card">
+                <div class="card-body d-flex flex-column">
+                    <h3 class="card-title h5">Информация о туре</h3>
+                    <div class="tour-info flex-grow-1">
+                        <!-- Исправленная структура информации о туре -->
+                        <div class="tour-price-highlight">
+                            {% if tour.currency == 'USD' %}$
+                            {% elif tour.currency == 'EUR' %}€
+                            {% elif tour.currency == 'AZN' %}₼
+                            {% else %}₽
+                            {% endif %}
+                            {{ tour.price }}
+                        </div>
+                        
+                        <div class="tour-info-item">
+                            <span class="tour-info-label">Продолжительность:</span>
+                            <span class="tour-info-value">
+                                {% if tour.duration_days %}{{ tour.duration_days }} дней{% endif %}
+                                {% if tour.duration_days and tour.duration_hours %} и {% endif %}
+                                {% if tour.duration_hours %}{{ tour.duration_hours }} часов{% endif %}
+                            </span>
+                        </div>
+                        
+                        {% if tour.country %}
+                        <div class="tour-info-item">
+                            <span class="tour-info-label">Страна:</span>
+                            <span class="tour-info-value">
+                                <a href="{% url 'tours_new:country_detail' tour.country.slug %}" class="text-decoration-none">{{ tour.country.name }}</a>
+                            </span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if tour.category %}
+                        <div class="tour-info-item">
+                            <span class="tour-info-label">Категория:</span>
+                            <span class="tour-info-value">{{ tour.category.name }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if tour.difficulty_level %}
+                        <div class="tour-info-item">
+                            <span class="tour-info-label">Сложность:</span>
+                            <span class="tour-info-value">{{ tour.get_difficulty_level_display }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if tour.start_dates %}
+                        <div class="tour-info-item">
+                            <span class="tour-info-label">Ближайшие даты:</span>
+                            <span class="tour-info-value"><small>{{ tour.start_dates }}</small></span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2 mt-3">
+                        <!-- ИСПРАВЛЕННАЯ КНОПКА: Заменена на ссылку с якорем -->
+                        <a href="#booking-form" class="btn btn-primary btn-tour btn-tour-primary">Забронировать тур</a>
+                        <button class="btn btn-outline-secondary btn-tour">Задать вопрос</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Полное описание тура -->
+    {% if tour.full_description %}
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card mb-4 shadow">
+                <div class="card-body">
+                    <h3 class="card-title">Описание тура</h3>
+                    <div class="tour-description">
+                        {{ tour.full_description|safe }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Программа тура -->
+    {% if tour.itinerary %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4 shadow">
+                <div class="card-body">
+                    <h3 class="card-title">Программа тура</h3>
+                    <div class="tour-description">
+                        {{ tour.itinerary|safe }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Включено/Не включено -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-body">
+                    <h4 class="card-title text-success"><i class="bi bi-check-circle"></i> Что включено</h4>
+                    {% if tour.includes %}
+                    <div class="tour-description">
+                        {{ tour.includes|safe }}
+                    </div>
+                    {% else %}
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">Проживание в отелях</li>
+                        <li class="list-group-item">Питание по программе</li>
+                        <li class="list-group-item">Трансферы и транспортировка</li>
+                        <li class="list-group-item">Услуги гида</li>
+                        <li class="list-group-item">Экскурсии по программе</li>
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-body">
+                    <h4 class="card-title text-danger"><i class="bi bi-x-circle"></i> Что не включено</h4>
+                    {% if tour.excludes %}
+                    <div class="tour-description">
+                        {{ tour.excludes|safe }}
+                    </div>
+                    {% else %}
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">Авиаперелет</li>
+                        <li class="list-group-item">Страховка</li>
+                        <li class="list-group-item">Виза (если требуется)</li>
+                        <li class="list-group-item">Личные расходы</li>
+                        <li class="list-group-item">Дополнительные экскурсии</li>
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Дополнительные изображения тура -->
+    {% if tour.images.all %}
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <h2 class="mb-4">Галерея тура</h2>
+            <!-- ИСПРАВЛЕННАЯ ГАЛЕРЕЯ: добавлены классы tour-gallery и g-0 -->
+            <div class="tour-gallery g-0">
+                <div class="row g-0">
+                    {% for image in tour.images.all %}
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="card h-100">
+                            <img src="{{ image.image.url }}" class="card-img-top" alt="{{ image.caption|default:tour.title }}">
+                            {% if image.caption %}
+                            <div class="card-footer py-2">
+                                <p class="card-text small mb-0">{{ image.caption }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Форма бронирования -->
+    <!-- ИСПРАВЛЕНИЕ: Добавлен id="booking-form" для якорной ссылки -->
+    <div class="row mt-5" id="booking-form">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-body booking-form">
+                    <h3 class="card-title mb-4">Форма бронирования</h3>
+                    <form method="post" action="{% url 'tours_new:book_tour' tour.id %}">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">Имя</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Телефон</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="date" class="form-label">Желаемая дата</label>
+                                <input type="date" class="form-control" id="date" name="date" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Дополнительная информация</label>
+                            <textarea class="form-control" id="message" name="message" rows="4"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-tour-primary">Отправить заявку</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Похожие туры -->
+    {% if related_tours %}
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <h2 class="mb-4">Похожие туры</h2>
+            <div class="row">
+                {% for related_tour in related_tours %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100 tour-card shadow">
+                        {% if related_tour.main_image %}
+                        <img src="{{ related_tour.main_image.url }}" class="card-img-top" alt="{{ related_tour.title }}" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ related_tour.title }}</h5>
+                            <p class="card-text">{{ related_tour.short_description|truncatewords:20 }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-primary">
+                                    {% if related_tour.duration_days %}{{ related_tour.duration_days }} дн.{% endif %}
+                                    {% if related_tour.duration_days and related_tour.duration_hours %} и {% endif %}
+                                    {% if related_tour.duration_hours %}{{ related_tour.duration_hours }} час.{% endif %}
+                                </span>
+                                <span class="fw-bold">
+                                    {% if related_tour.currency == 'USD' %}$
+                                    {% elif related_tour.currency == 'EUR' %}€
+                                    {% elif related_tour.currency == 'AZN' %}₼
+                                    {% else %}₽
+                                    {% endif %}
+                                    {{ related_tour.price }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{% url 'tours_new:tour_detail' related_tour.id %}" class="btn btn-primary w-100">Подробнее</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

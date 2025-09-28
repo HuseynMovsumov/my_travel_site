@@ -1,0 +1,588 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load embed_video_tags %}
+
+{% block title %}{{ country.name }} - Туры и отдых{% endblock %}
+
+{% block description %}Туры и путешествия по {{ country.name }}. Лучшие предложения для отдыха, экскурсии, трансферы.{% endblock %}
+
+{% block keywords %}{{ country.name }}, туры, путешествия, отдых, экскурсии{% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* СТИЛИ ДЛЯ КОНТЕНТА ИЗ АДМИНКИ */
+    .admin-content,
+    .admin-content *:not(a):not(button):not(.btn) {
+        all: revert;
+        color: var(--text-color) !important;
+        font-family: inherit !important;
+        font-size: inherit !important;
+        line-height: inherit !important;
+        background-color: transparent !important;
+        border: none !important;
+    }
+
+    .admin-content p,
+    .admin-content h1,
+    .admin-content h2,
+    .admin-content h3,
+    .admin-content h4,
+    .admin-content h5,
+    .admin-content h6,
+    .admin-content ul,
+    .admin-content ol,
+    .admin-content li,
+    .admin-content span,
+    .admin-content div {
+        all: revert;
+        color: var(--text-color) !important;
+        font-family: inherit !important;
+        font-size: inherit !important;
+        line-height: inherit !important;
+        background-color: transparent !important;
+    }
+
+    .admin-content a {
+        color: var(--accent-color) !important;
+        text-decoration: underline !important;
+    }
+
+    .admin-content a:hover {
+        color: var(--secondary-color) !important;
+        text-decoration: none !important;
+    }
+
+    /* ПОЛНОЭКРАННОЕ ИЗОБРАЖЕНИЕ СТРАНЫ */
+    .country-hero {
+        width: 100vw;
+        position: relative;
+        left: 50%;
+        right: 50%;
+        margin-left: -50vw;
+        margin-right: -50vw;
+        height: 70vh;
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .country-hero img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .country-hero-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(3, 29, 41, 0.9) 0%, transparent 100%);
+        padding: 2rem;
+        padding-top: 6rem;
+        text-align: center;
+    }
+
+    .country-hero-title {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .country-hero-subtitle {
+        font-size: 1.2rem;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    /* СТИЛИ ДЛЯ КАРТОЧЕК */
+    .card {
+        transition: transform 0.3s;
+        margin-bottom: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0.5rem;
+        background-color: var(--primary-color);
+        color: var(--text-color);
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .nav-item.active > .nav-link {
+        font-weight: bold;
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 5px;
+    }
+
+    /* Стили для выпадающего меню стран */
+    .dropdown-menu {
+        max-height: 300px;
+        overflow-y: auto;
+        background-color: var(--primary-color);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .dropdown-item {
+        transition: background-color 0.2s;
+        color: var(--text-color);
+    }
+
+    .dropdown-item:hover {
+        background-color: var(--secondary-color);
+        color: var(--text-color);
+    }
+
+    /* Дополнительные стили для меню путешествий */
+    .travel-dropdown .dropdown-menu {
+        min-width: 250px;
+        background-color: var(--primary-color) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .travel-category-item {
+        display: flex;
+        align-items: center;
+        padding: 8px 15px;
+        color: white !important;
+    }
+
+    .travel-category-item:hover {
+        color: white !important;
+        background-color: var(--secondary-color) !important;
+    }
+
+    .travel-category-icon {
+        width: 24px;
+        height: 24px;
+        margin-right: 10px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+
+    .content-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .content-image {
+        flex: 1;
+        min-width: 300px;
+    }
+
+    .content-image img {
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .content-text {
+        flex: 2;
+        min-width: 300px;
+    }
+
+    .rich-text-content {
+        font-size: 1.1rem;
+        line-height: 1.7;
+        color: var(--text-color);
+    }
+
+    .rich-text-content h2, 
+    .rich-text-content h3, 
+    .rich-text-content h4 {
+        margin-top: 1.8rem;
+        margin-bottom: 1rem;
+        color: var(--text-color);
+        font-weight: 600;
+    }
+
+    .rich-text-content p {
+        margin-bottom: 1.2rem;
+        text-align: justify;
+    }
+
+    .tour-card {
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        height: 100%;
+        border-radius: 10px;
+        overflow: hidden;
+        background-color: var(--primary-color);
+        color: var(--text-color);
+    }
+
+    .tour-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+    }
+
+    .tour-card .card-img-top {
+        height: 200px;
+        object-fit: cover;
+    }
+
+    .navbar-dark.bg-primary {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+    }
+
+    .dropdown-menu {
+        border: none;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        border-radius: 10px;
+    }
+
+    .dropdown-item:hover {
+        background-color: var(--secondary-color);
+        color: white;
+    }
+
+    .btn {
+        border-radius: 0.5rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        border: none;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+        background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+    }
+
+    .breadcrumb {
+        background-color: transparent;
+        padding: 0.75rem 0;
+        margin-bottom: 1.5rem;
+        color: var(--text-color);
+    }
+
+    .breadcrumb-item a {
+        color: var(--accent-color);
+    }
+
+    .breadcrumb-item.active {
+        color: var(--text-color);
+    }
+
+    .section-title {
+        position: relative;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1.5rem;
+        color: var(--text-color);
+    }
+
+    .section-title:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        border-radius: 3px;
+    }
+
+    /* Навигационные вкладки */
+    .nav-tabs {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-tabs .nav-link {
+        color: var(--text-color);
+        border: 1px solid transparent;
+        border-top-left-radius: 0.5rem;
+        border-top-right-radius: 0.5rem;
+        padding: 0.75rem 1.25rem;
+    }
+
+    .nav-tabs .nav-link:hover {
+        border-color: rgba(255, 255, 255, 0.1);
+        isolation: isolate;
+    }
+
+    .nav-tabs .nav-link.active,
+    .nav-tabs .nav-item.show .nav-link {
+        color: var(--text-color);
+        background-color: var(--primary-color);
+        border-color: rgba(255, 255, 255, 0.1) rgba(255, 255, 255, 0.1) var(--background-color);
+    }
+
+    .tab-content {
+        padding: 1.5rem 0;
+    }
+
+    /* Адаптивные медиа-запросы */
+    @media (max-width: 768px) {
+        .content-container {
+            flex-direction: column;
+        }
+        
+        .content-image, 
+        .content-text {
+            min-width: 100%;
+        }
+        
+        .country-hero-title {
+            font-size: 2rem;
+        }
+        
+        .country-hero {
+            height: 50vh;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .navbar-brand {
+            font-size: 1.1rem;
+        }
+        
+        .country-hero {
+            height: 40vh;
+        }
+        
+        .country-hero-title {
+            font-size: 1.75rem;
+        }
+    }
+
+    /* Футер */
+    .footer {
+        background-color: var(--primary-color) !important;
+        color: white !important;
+        padding: 2rem 0;
+        margin-top: 50px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Полноэкранное изображение страны -->
+<div class="country-hero">
+    {% if country.image %}
+    <img src="{{ country.image.url }}" alt="{{ country.name }}">
+    {% else %}
+    <img src="/media/countries/shutterstock_1027558426-1920x980-174_fQ1HZIp.jpg" alt="{{ country.name }}">
+    {% endif %}
+    <div class="country-hero-overlay">
+        <h1 class="country-hero-title">{{ country.name }}</h1>
+        <!-- Убрали статичный подзаголовок -->
+    </div>
+</div>
+
+<!-- Основное содержимое -->
+<main class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'tours_new:country_list' %}">Страны</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ country.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Навигация по разделам информации о стране -->
+    <ul class="nav nav-tabs mb-4" id="countryTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" type="button" role="tab">Общая информация</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="geography-tab" data-bs-toggle="tab" data-bs-target="#geography" type="button" role="tab">Географическое положение</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="climate-tab" data-bs-toggle="tab" data-bs-target="#climate" type="button" role="tab">Климат и ландшафт</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">История</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="regions-tab" data-bs-toggle="tab" data-bs-target="#regions" type="button" role="tab">Регионы</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tours-tab" data-bs-toggle="tab" data-bs-target="#tours" type="button" role="tab">Туры</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="excursions-tab" data-bs-toggle="tab" data-bs-target="#excursions" type="button" role="tab">Экскурсии</button>
+        </li>
+    </ul>
+
+    <!-- Содержимое разделов -->
+    <div class="tab-content" id="countryTabsContent">
+        <!-- Общая информация -->
+        <div class="tab-pane fade show active" id="general" role="tabpanel">
+            <h2>Общая информация</h2>
+            
+            <div class="admin-content">
+                {{ country.general_info|safe }}
+            </div>
+        </div>
+
+        <!-- Географическое положение -->
+        <div class="tab-pane fade" id="geography" role="tabpanel">
+            <h2>Географическое положение</h2>
+            
+            <div class="admin-content">
+                {{ country.geography|safe }}
+            </div>
+        </div>
+
+        <!-- Климат и ландшафт -->
+        <div class="tab-pane fade" id="climate" role="tabpanel">
+            <h2>Климат и ландшафт</h2>
+            
+            <div class="admin-content">
+                {{ country.climate|safe }}
+            </div>
+        </div>
+
+        <!-- История -->
+        <div class="tab-pane fade" id="history" role="tabpanel">
+            <h2>История</h2>
+            
+            <div class="admin-content">
+                {{ country.history|safe }}
+            </div>
+        </div>
+
+        <!-- Регионы -->
+        <div class="tab-pane fade" id="regions" role="tabpanel">
+            <h2>Регионы {{ country.name }}</h2>
+            <div class="row">
+                {% for region in regions %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        {% if region.image %}
+                        <img src="{{ region.image.url }}" class="card-img-top" alt="{{ region.name }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <span class="text-muted">Нет изображения</span>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ region.name }}</h5>
+                            <div class="region-description">
+                                {{ region.description|default:"Описание региона"|truncatewords:20 }}
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{% url 'tours_new:region_detail' country.slug region.slug %}" class="btn btn-primary w-100">Подробнее о регионе</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <p>Регионы не добавлены.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Туры -->
+        <div class="tab-pane fade" id="tours" role="tabpanel">
+            <h2>Туры в {{ country.name }}</h2>
+            <div class="row">
+                {% for tour in tours %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        {% if tour.main_image %}
+                        <img src="{{ tour.main_image.url }}" class="card-img-top" alt="{{ tour.title }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <span class="text-muted">Нет изображения</span>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ tour.title }}</h5>
+                            <p class="card-text">{{ tour.short_description|truncatewords:20 }}</p>
+                            <p class="card-text"><strong>
+                                {% if tour.currency == 'USD' %}$
+                                {% elif tour.currency == 'EUR' %}€
+                                {% elif tour.currency == 'AZN' %}₼
+                                {% else %}₽
+                                {% endif %}
+                                {{ tour.price }}
+                            </strong></p>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{% url 'tours_new:tour_detail' tour.id %}" class="btn btn-primary w-100">Подробнее о туре</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <p>Туры не добавлены.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Экскурсии -->
+        <div class="tab-pane fade" id="excursions" role="tabpanel">
+            <h2>Экскурсии в {{ country.name }}</h2>
+            <div class="row">
+                {% for excursion in excursions %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        {% if excursion.main_image %}
+                        <img src="{{ excursion.main_image.url }}" class="card-img-top" alt="{{ excursion.title }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <span class="text-muted">Нет изображения</span>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ excursion.title }}</h5>
+                            <p class="card-text">{{ excursion.short_description|truncatewords:20 }}</p>
+                            <p class="card-text"><strong>
+                                {% if excursion.currency == 'USD' %}$
+                                {% elif excursion.currency == 'EUR' %}€
+                                {% elif excursion.currency == 'AZN' %}₼
+                                {% else %}₽
+                                {% endif %}
+                                {{ excursion.price }}
+                            </strong></p>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{% url 'tours_new:excursion_detail' excursion.slug %}" class="btn btn-primary w-100">Подробнее об экскурсии</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <p>Экскурсии не добавлены.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Скрипт для активации вкладок при переходе по якорным ссылкам -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Активация вкладки при загрузке страницы с якорем
+        const hash = window.location.hash;
+        if (hash) {
+            const tabTrigger = document.querySelector(`[data-bs-target="${hash}"]`);
+            if (tabTrigger) {
+                new bootstrap.Tab(tabTrigger).show();
+            }
+        }
+        
+        // Обновление URL при переключении вкладок
+        const tabEls = document.querySelectorAll('button[data-bs-toggle="tab"]');
+        tabEls.forEach(tabEl => {
+            tabEl.addEventListener('shown.bs.tab', function (event) {
+                const target = event.target.getAttribute('data-bs-target');
+                if (target) {
+                    window.location.hash = target;
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

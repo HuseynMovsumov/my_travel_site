@@ -1,0 +1,90 @@
+/* C:\my_travel_site\static\admin\css\site_appearance.css */
+
+/* Стили для формы настройки внешнего вида сайта */
+#siteappearance_form .form-row {
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+}
+
+#siteappearance_form .form-row input[type="text"].colorfield_field {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #ccc !important;
+    padding: 8px !important;
+    width: 120px !important;
+    height: 38px !important;
+}
+
+/* Для темной темы админки */
+body.dark-mode #siteappearance_form .form-row input[type="text"].colorfield_field {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #666 !important;
+}
+
+/* Фокус на цветовом поле */
+#siteappearance_form .form-row input[type="text"].colorfield_field:focus {
+    border-color: #79aec8 !important;
+    box-shadow: 0 0 0 2px rgba(121, 174, 200, 0.25) !important;
+}
+
+/* Стили для виджета выбора цвета */
+.clr-field {
+    margin-top: 5px;
+}
+
+.clr-field button {
+    border: 1px solid #ccc;
+    border-radius: 3px;
+}
+
+/* Улучшение отображения превью логотипа и фавикона */
+.readonly {
+    padding: 10px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+}
+
+/* Стили для всех цветовых полей в админке (более общие) */
+form .form-row .colorfield_field {
+    display: flex;
+    align-items: center;
+}
+
+form .form-row .colorfield_field input[type="text"] {
+    background-color: white !important;
+    color: black !important;
+    border: 1px solid #ccc;
+    padding: 8px;
+    width: 120px;
+}
+
+/* Убедимся, что цвет виден в темной теме */
+body.dark-mode form .form-row .colorfield_field input[type="text"] {
+    background-color: white !important;
+    color: black !important;
+}
+
+/* Стили для заголовков и подсказок */
+.color-helper {
+    font-size: 12px;
+    color: #666;
+    margin-top: 5px;
+}
+
+/* Улучшенное отображение цветовых полей в строках формы */
+.form-row .field-box {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Убедимся, что цветовой виджет отображается правильно */
+.clr-field {
+    z-index: 1000;
+}

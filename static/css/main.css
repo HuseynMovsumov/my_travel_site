@@ -1,0 +1,50 @@
+/* Основные стили сайта */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Raleway:wght@300;400;500;600&display=swap');
+
+/* Стили для навигации, футера и общих элементов */
+.navbar-brand img { max-height: 40px; }
+.footer { padding: 2rem 0; }
+.section-card { transition: transform 0.3s ease; }
+.section-card:hover { transform: translateY(-5px); }
+
+/* Стили для слайдера (основные) */
+.hero-slider-container {
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    overflow: hidden;
+    height: 100vh;
+    min-height: 600px;
+}
+
+.hero-slider {
+    height: 100%;
+    width: 100%;
+}
+
+/* Убираем container у main для полноэкранного слайдера */
+main {
+    padding: 0 !important;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .navbar-nav { text-align: center; }
+    .footer .col-md-4 { margin-bottom: 1.5rem; }
+    
+    /* Адаптивность для слайдера */
+    .hero-slider-container {
+        height: 80vh;
+        min-height: 500px;
+    }
+}
+
+@media (max-width: 576px) {
+    .hero-slider-container {
+        height: 70vh;
+        min-height: 400px;
+    }
+}

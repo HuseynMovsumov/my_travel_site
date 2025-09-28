@@ -1,0 +1,128 @@
+<!-- Навигация по вкладкам с проверкой флагов -->
+<ul class="nav nav-tabs mt-4" id="cityTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab">Общая информация</button>
+    </li>
+    
+    {% if city.show_historical %}
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">Исторические объекты</button>
+    </li>
+    {% endif %}
+    
+    {% if city.show_nature %}
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="nature-tab" data-bs-toggle="tab" data-bs-target="#nature" type="button" role="tab">Природа</button>
+    </li>
+    {% endif %}
+    
+    {% if city.show_museums %}
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="museums-tab" data-bs-toggle="tab" data-bs-target="#museums" type="button" role="tab">Музеи</button>
+    </li>
+    {% endif %}
+    
+    {% if city.show_excursions %}
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="excursions-tab" data-bs-toggle="tab" data-bs-target="#excursions" type="button" role="tab">Экскурсии</button>
+    </li>
+    {% endif %}
+    
+    {% if city.show_tours %}
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tours-tab" data-bs-toggle="tab" data-bs-target="#tours" type="button" role="tab">Туры</button>
+    </li>
+    {% endif %}
+</ul>
+
+<!-- Содержимое вкладок -->
+<div class="tab-content p-3 border border-top-0 rounded-bottom" id="cityTabsContent">
+    <!-- Общая информация -->
+    <div class="tab-pane fade show active" id="info" role="tabpanel">
+        {% if city.general_info %}
+            {{ city.general_info|safe }}
+        {% else %}
+            <p class="text-muted">Общая информация о городе пока не добавлена.</p>
+        {% endif %}
+    </div>
+
+    <!-- Исторические объекты -->
+    {% if city.show_historical %}
+    <div class="tab-pane fade" id="history" role="tabpanel">
+        {% if city.historical_sites %}
+            {{ city.historical_sites|safe }}
+        {% else %}
+            <p class="text-muted">Информация об исторических объектах пока не добавлена.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Природа -->
+    {% if city.show_nature %}
+    <div class="tab-pane fade" id="nature" role="tabpanel">
+        {% if city.nature %}
+            {{ city.nature|safe }}
+        {% else %}
+            <p class="text-muted">Информация о природе пока не добавлена.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Музеи -->
+    {% if city.show_museums %}
+    <div class="tab-pane fade" id="museums" role="tabpanel">
+        {% if city.museums %}
+            {{ city.museums|safe }}
+        {% else %}
+            <p class="text-muted">Информация о музеях пока не добавлена.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Экскурсии -->
+    {% if city.show_excursions %}
+    <div class="tab-pane fade" id="excursions" role="tabpanel">
+        {% if city.excursions %}
+            {{ city.excursions|safe }}
+        {% else %}
+            <p class="text-muted">Информация об экскурсиях пока не добавлена.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Туры -->
+    {% if city.show_tours %}
+    <div class="tab-pane fade" id="tours" role="tabpanel">
+        <div class="row">
+            {% for tour in tours %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow">
+                    {% if tour.main_image %}
+                    <img src="{{ tour.main_image.url }}" class="card-img-top" alt="{{ tour.title }}" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ tour.title }}</h5>
+                        <p class="card-text">{{ tour.short_description|truncatewords:20 }}</p>
+                        <p class="card-text"><strong>
+                            {% if tour.currency == 'USD' %}$
+                            {% elif tour.currency == 'EUR' %}€
+                            {% elif tour.currency == 'AZN' %}₼
+                            {% else %}₽
+                            {% endif %}
+                            {{ tour.price }}
+                        </strong></p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{% url 'tours_new:tour_detail' tour.id %}" class="btn btn-primary w-100">Подробнее о туре</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <p class="text-muted">Туры пока не добавлены.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>

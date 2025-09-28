@@ -1,0 +1,102 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            {% if site_settings %}{{ site_settings.company_name }}{% else %}Туристический сайт{% endif %}
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <!-- Главная страница -->
+                {% if home_page %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ home_page.get_absolute_url }}">{{ home_page.title }}</a>
+                    </li>
+                {% endif %}
+                
+                <!-- Остальные страницы меню -->
+                {% for page in menu_pages %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ page.get_absolute_url }}">{{ page.title }}</a>
+                    </li>
+                {% endfor %}
+                
+                <!-- Путешествия с выпадающим меню -->
+                {% if travel_categories_menu %}
+                    <li class="nav-item dropdown">
+                        <!-- ИЗМЕНЕНИЕ: Заменили href="#" на ссылку на все категории -->
+                        <a class="nav-link dropdown-toggle" href="{% url 'main:travel_categories' %}" id="travelDropdown" role="button" data-bs-toggle="dropdown">
+                            Путешествия
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="travelDropdown">
+                            {% for category in travel_categories_menu %}
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'main:travel_category' category.slug %}">
+                                        {{ category.name }}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'main:travel_categories' %}">
+                                    Все путешествия
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                {% endif %}
+                
+                <!-- Страны с выпадающим меню -->
+                {% if countries_menu %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="countriesDropdown" role="button" data-bs-toggle="dropdown">
+                            Страны
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="countriesDropdown">
+                            {% for country in countries_menu %}
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'tours_new:country_detail' country.slug %}">
+                                        {{ country.name }}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'tours_new:country_list' %}">
+                                    Все страны
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                {% endif %}
+                
+                <!-- Ссылка на все туры -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'tours_new:tour_list' %}">Туры</a>
+                </li>
+                
+                <!-- Ссылка на экскурсии -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'main:excursions' %}">Экскурсии</a>
+                </li>
+            </ul>
+            
+            <!-- Правая часть меню (контакты, поиск и т.д.) -->
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'main:contacts' %}">
+                        <i class="bi bi-telephone"></i> Контакты
+                    </a>
+                </li>
+                {% if site_settings and site_settings.phone %}
+                <li class="nav-item">
+                    <a class="nav-link" href="tel:{{ site_settings.phone }}">
+                        <i class="bi bi-phone"></i> {{ site_settings.phone }}
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
